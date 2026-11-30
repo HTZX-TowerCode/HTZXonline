@@ -1343,7 +1343,7 @@ function checkSaveText() {
 }
 
 /* ==================================================================
- * v1.6.0 守卫：更新日志「最新在上 / 旧版原样在下」
+ * 更新日志守卫：最新在上 / 旧版原样在下（v1.6.5 起三个版本块）
  * ================================================================== */
 function checkChangelogV160() {
   const bad = [];
@@ -1351,10 +1351,12 @@ function checkChangelogV160() {
   if (!fs.existsSync(fp)) {errors.push("缺 docs/changelog.md"); return;}
   const s = fs.readFileSync(fp, "utf8");
   const heads = [...s.matchAll(/^# (内测[\d.]+ 公测[\d.]+)$/gm)].map(m => m[1]);
-  if (heads.length < 2) bad.push("更新日志只有一个版本块 —— 维护者要求「最新在上、下面是曾经旧版本」");
-  if (heads[0] !== "内测1.6.0 公测1.0.2") bad.push("最上面的版本头应是 内测1.6.0 公测1.0.2，当前 " + heads[0]);
+  if (heads.length < 3) bad.push("更新日志少于三个版本块 —— 维护者要求「最新在上、下面是曾经旧版本」");
+  if (heads[0] !== "内测1.6.5 公测1.0.2") bad.push("最上面的版本头应是 内测1.6.5 公测1.0.2，当前 " + heads[0]);
+  if (!heads.includes("内测1.6.0 公测1.0.2")) bad.push("中版本块 内测1.6.0 公测1.0.2 不见了 —— 以前的表述要保留");
   if (!heads.includes("内测1.5.5 公测1.0.1")) bad.push("旧版本块 内测1.5.5 公测1.0.1 不见了 —— 以前的表述要保留");
-  if (s.indexOf("内测1.6.0") > s.indexOf("内测1.5.5")) bad.push("最新版本没排在旧版本前面");
+  if (!(s.indexOf(heads[0]) < s.indexOf("内测1.6.0") && s.indexOf("内测1.6.0") < s.indexOf("内测1.5.5")))
+    bad.push("三个版本块顺序不对（最新必须在最上面）");
   /* 旧版 10 条一字不动 */
   const OLD_LINES = [
     "九套主题，新增会随季节慢慢变色的「四季」",
@@ -1364,16 +1366,18 @@ function checkChangelogV160() {
     "修了买完文具还提示没笔、以及棋盘在部分屏幕上不是正方形的问题"
   ];
   OLD_LINES.forEach(t => {if (!s.includes("- " + t)) bad.push("旧版条目被改了：" + t.slice(0, 16));});
-  /* v1.6.1：维护者把最新块精简成两条，旧版 10 条一字不动 */
-  ["- 新增留言板功能", "- 丰富背景音乐曲库"].forEach(t => {
-    if (!s.includes(t)) bad.push("最新版缺条目：" + t);
+  /* 每个版本块的条目都原样保留：1.6.5 两条 + 1.6.0 两条 + 1.5.5 十条 */
+  ["- 修复音乐播放 BUG：拖进度条不再乱跳，能真正跳到选中的位置",
+   "- 新添文本存档导入导出：每个槽位都能单独备份、恢复，粘回去点一次就行",
+   "- 新增留言板功能", "- 丰富背景音乐曲库"].forEach(t => {
+    if (!s.includes(t)) bad.push("日志缺条目：" + t.slice(0, 18));
   });
   const li = (s.match(/^- /gm) || []).length;
-  if (li !== 12) bad.push(`日志应有 12 条（最新 2 + 旧版 10），实际 ${li} 条`);
+  if (li !== 14) bad.push(`日志应有 14 条（2 + 2 + 10），实际 ${li} 条`);
   if (!/2026-11-30/.test(s) || !/2026-11-13/.test(s)) bad.push("缺新 / 旧版本日期");
   if (/恋爱|早恋|悸动|情书|心上人/.test(s)) bad.push("更新日志出现了静态禁止字眼");
   errors.push(...bad);
-  if (!bad.length) oks.push(`更新日志：${heads[0]} 最新在上 · 旧版 ${heads[1]} 原样保留 · ${li} 条 ✅`);
+  if (!bad.length) oks.push(`更新日志：${heads[0]} 最新在上 · 旧版 1.6.0 / 1.5.5 原样保留 · ${li} 条 ✅`);
 }
 
 checkChangelogV160();

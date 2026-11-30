@@ -244,7 +244,7 @@ node tools/make-single.js          → game.html 重新生成
 
 **v1.6.0**：进度条重做（`js/21-audio.js` 的 `AUDIO.seeking` / `audioSeekStart/Preview/End/To`，
 拖动只预览、松手才跳；内置曲禁用）；`BOARD_TIPS` 扩到 80 条（池 157 句）；
-`docs/changelog.md` 改「最新在上 + 旧版原样在下」两段式，版本头 `内测1.6.0 公测1.0.2`。
+`docs/changelog.md` 保持「最新在上 + 旧版原样在下」，现有三个版本块（1.6.5 / 1.6.0 / 1.5.5），旧版条目一字不动。
 守卫 `checkAudioV157()` 加进度条拦截、`checkChangelogV160()` 查两段式。
 详见 `HANDOVER.md` §5.31。
 
