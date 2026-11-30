@@ -457,4 +457,6 @@
       say(L("cc.begin", nm), "sys");
       CP = null;
       startWeek();
+      /* v1.5.7：开局提醒存档只在本机（微信里会额外弹窗） */
+      if (typeof stStartNotice === "function") stStartNotice();
     }

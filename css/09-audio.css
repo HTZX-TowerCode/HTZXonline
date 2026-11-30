@@ -19,3 +19,49 @@
 .audio-track small {color:var(--dim);font-size:.72rem}
 .audio-import {display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:2px}
 .audio-import .btn {margin:0}
+
+/* ==================================================================
+ * v1.5.7 · 歌单 / 循环模式 / 可拖进度条
+ * ================================================================== */
+.audio-seek {display:flex;align-items:center;gap:9px;font-size:.76rem;color:var(--dim)}
+.audio-seek span {min-width:34px;text-align:center;color:var(--txt);font-variant-numeric:tabular-nums}
+.audio-seek input[type="range"] {flex:1;min-width:80px;accent-color:var(--gold);cursor:pointer}
+.audio-note {color:var(--dim);font-size:.73rem;line-height:1.5}
+.audio-h {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.82rem;color:var(--txt);margin-top:2px}
+.audio-h .btn.mini {padding:3px 8px;font-size:.74rem}
+.audio-orders {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.audio-orders .audio-h {margin:0;color:var(--dim)}
+.btn.mini.on {border-color:var(--gold);background:rgba(var(--glow),.16);color:var(--gold)}
+.audio-empty {padding:7px 9px;border:1px dashed var(--line);border-radius:8px;color:var(--dim);font-size:.78rem;line-height:1.55}
+.audio-empty code {color:var(--gold);font-size:.75rem}
+.audio-queue {display:flex;flex-direction:column;gap:4px;max-height:26vh;overflow-y:auto}
+.audio-qrow {
+  display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:8px;
+  border:1px solid var(--line);background:rgba(255,255,255,.035);cursor:grab
+}
+.audio-qrow.on {border-color:var(--gold);background:rgba(var(--glow),.13)}
+.audio-qnum {flex:none;width:18px;color:var(--dim);font-size:.74rem;text-align:right}
+.audio-qname {flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem}
+.audio-qname small {display:block;color:var(--dim);font-size:.68rem;font-weight:normal}
+.audio-qrow .mini-btn {flex:none;padding:1px 6px;font-size:.76rem}
+.audio-track-btns {display:flex;gap:4px;margin-top:4px}
+.audio-track-btns .mini-btn {padding:2px 7px;font-size:.72rem}
+.audio-tracks {max-height:26vh}
+.audio-panel code {color:var(--gold);font-size:.74rem}
+@media (max-height:720px) {
+  .audio-queue {max-height:18vh}
+  .audio-tracks {max-height:18vh}
+  .audio-panel {gap:6px;font-size:.8rem}
+}
+
+/* v1.5.8 · 多格式自检 */
+.audio-fmt {
+  padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.04); color: var(--dim);
+  font-size: .73rem; line-height: 1.6; word-break: break-word;
+}
+.audio-fmt::first-letter { color: var(--gold); }
+
+/* v1.6.0 · 进度条拖动态 */
+.audio-seek input[type="range"]:disabled {opacity:.4; cursor:not-allowed}
+.audio-seek input[type="range"].dragging {accent-color:var(--gold)}

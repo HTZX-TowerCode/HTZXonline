@@ -323,6 +323,13 @@
       border-color: var(--purple)
     }
 
+    /* v1.6.2 槽位卡片上的单槽导入/导出：按钮多，缩小一点免得挤成两行 */
+    .btn.tiny {
+      padding: 4px 9px;
+      font-size: .78rem;
+      margin: 3px
+    }
+
     .btn.primary {
       background: linear-gradient(135deg, var(--brand-lite), var(--brand));
       border: none;
@@ -2941,6 +2948,52 @@
 .audio-import {display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:2px}
 .audio-import .btn {margin:0}
 
+/* ==================================================================
+ * v1.5.7 · 歌单 / 循环模式 / 可拖进度条
+ * ================================================================== */
+.audio-seek {display:flex;align-items:center;gap:9px;font-size:.76rem;color:var(--dim)}
+.audio-seek span {min-width:34px;text-align:center;color:var(--txt);font-variant-numeric:tabular-nums}
+.audio-seek input[type="range"] {flex:1;min-width:80px;accent-color:var(--gold);cursor:pointer}
+.audio-note {color:var(--dim);font-size:.73rem;line-height:1.5}
+.audio-h {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.82rem;color:var(--txt);margin-top:2px}
+.audio-h .btn.mini {padding:3px 8px;font-size:.74rem}
+.audio-orders {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.audio-orders .audio-h {margin:0;color:var(--dim)}
+.btn.mini.on {border-color:var(--gold);background:rgba(var(--glow),.16);color:var(--gold)}
+.audio-empty {padding:7px 9px;border:1px dashed var(--line);border-radius:8px;color:var(--dim);font-size:.78rem;line-height:1.55}
+.audio-empty code {color:var(--gold);font-size:.75rem}
+.audio-queue {display:flex;flex-direction:column;gap:4px;max-height:26vh;overflow-y:auto}
+.audio-qrow {
+  display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:8px;
+  border:1px solid var(--line);background:rgba(255,255,255,.035);cursor:grab
+}
+.audio-qrow.on {border-color:var(--gold);background:rgba(var(--glow),.13)}
+.audio-qnum {flex:none;width:18px;color:var(--dim);font-size:.74rem;text-align:right}
+.audio-qname {flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem}
+.audio-qname small {display:block;color:var(--dim);font-size:.68rem;font-weight:normal}
+.audio-qrow .mini-btn {flex:none;padding:1px 6px;font-size:.76rem}
+.audio-track-btns {display:flex;gap:4px;margin-top:4px}
+.audio-track-btns .mini-btn {padding:2px 7px;font-size:.72rem}
+.audio-tracks {max-height:26vh}
+.audio-panel code {color:var(--gold);font-size:.74rem}
+@media (max-height:720px) {
+  .audio-queue {max-height:18vh}
+  .audio-tracks {max-height:18vh}
+  .audio-panel {gap:6px;font-size:.8rem}
+}
+
+/* v1.5.8 · 多格式自检 */
+.audio-fmt {
+  padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.04); color: var(--dim);
+  font-size: .73rem; line-height: 1.6; word-break: break-word;
+}
+.audio-fmt::first-letter { color: var(--gold); }
+
+/* v1.6.0 · 进度条拖动态 */
+.audio-seek input[type="range"]:disabled {opacity:.4; cursor:not-allowed}
+.audio-seek input[type="range"].dragging {accent-color:var(--gold)}
+
 </style>
   <!-- v1.4 E 批：分层玻璃（最后加载，覆盖前面的平面卡片） -->
   <style>
@@ -3166,6 +3219,183 @@
     }
 
 </style>
+  <style>
+/* ==================================================================
+ * 留言板 · 主菜单存档上方 / 游戏内每周行动上方
+ * ------------------------------------------------------------------
+ * 只吃主题变量，不写死颜色 —— 九套主题（含四季）自动适配。
+ * 句子都短，一行放不下就自然折行；矮屏不设固定高度，不会被切掉。
+ * 性能红线：不加 backdrop-filter、不加无限动画、不加阴影模糊。
+ * ================================================================== */
+
+.board-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem .6rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: .55rem .8rem;
+  margin: 0 0 .6rem;
+  border: 1px solid var(--line, rgba(255, 255, 255, .16));
+  border-left: 3px solid var(--accent, #b99ad6);
+  border-radius: 10px;
+  background: var(--panel2, rgba(255, 255, 255, .055));
+  line-height: 1.6;
+  font-size: .88rem;
+}
+
+.board-tag {
+  flex: none;
+  color: var(--accent, #b99ad6);
+  font-size: .76rem;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.board-text {
+  flex: 1 1 12em;
+  min-width: 0;
+  color: var(--fg, #f0ecf5);
+  overflow-wrap: anywhere;
+}
+
+.board-by {
+  flex: none;
+  margin-left: auto;
+  color: var(--dim, #a49caf);
+  font-size: .72rem;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.board-by::before { content: "—— "; }
+
+/* ------------------------------------------------------------------
+ * 长句（同学投稿里的短诗 / 长诗）：一个字都不截
+ * ------------------------------------------------------------------
+ * 正文独占整行、允许折行；超长时这一块自己上下滚，内容仍完整。
+ * 不用 text-overflow:ellipsis，也不设 white-space:nowrap。
+ * ------------------------------------------------------------------ */
+.board-bar.board-long { align-items: flex-start; }
+.board-bar.board-long .board-tag { order: 1; }
+.board-bar.board-long .board-by { order: 2; margin-left: auto; }
+.board-bar.board-long .board-text {
+  order: 3;
+  flex: 1 1 100%;
+  font-size: .84rem;
+  line-height: 1.62;
+  max-height: min(24vh, 170px);
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+/* 长句出现时，日志区让出高度，行动面板不能被顶出视口 */
+.maincol:has(#boardBarGame.board-long) { grid-template-rows: minmax(0, 1fr) auto auto; }
+.maincol:has(#boardBarGame.board-long) .log { min-height: 40px; max-height: 16vh; }
+
+/* 游戏内那条贴在行动面板上，间距收紧一点 */
+#boardBarGame { margin-bottom: .45rem; }
+
+/* ★ .maincol 原本是两行（日志 1fr / 行动 auto）。加了留言板就有三个子元素，
+ * 不显式写三行的话，第三个会落进隐式 auto 行，还多吃一个 8px gap ——
+ * 矮屏（1024×640 / 1280×720）上正好把行动面板顶出视口 47px / 11px。
+ * 这里在后加载的 11-board.css 里覆盖，不动 02-components.css 的旧布局。 */
+.maincol:has(#boardBarGame) { grid-template-rows: 1fr auto auto; }
+
+/* 手机竖屏：标签和出处挤同一行，句子独占下一行。
+ * 不这么排会变成「标签 / 句子 / 出处」三行，栏高 69px 太厚。 */
+@media (max-width: 620px) {
+  .board-bar { font-size: .82rem; padding: .5rem .65rem; }
+  .board-tag { order: 1; }
+  .board-by { order: 2; margin-left: auto; }
+  .board-text { order: 3; flex-basis: 100%; }
+}
+
+/* 矮屏（≤720）：把留言板多占的高度从别处省回来，保证整页不出现纵向溢出。
+ * 省法：gap 8→4（两处共 8px）、板高 29→约 20px、去掉下边距 6px、
+ * 日志最小高度 120→84（日志自己内部滚，本来就是滚动区）。合计约 55px。
+ * 别用「整页允许滚动」糊过去 —— 十档回归会拦下来。 */
+@media (max-height: 720px) {
+  .maincol:has(#boardBarGame) { gap: 4px; }
+  .maincol:has(#boardBarGame) .log { min-height: 84px; max-height: 30vh; }
+  #boardBarGame {
+    padding: 2px 8px;
+    margin: 0;
+    font-size: .74rem;
+    line-height: 1.3;
+  }
+  #boardBarGame .board-text { font-size: .78rem; }
+  #boardBarGame .board-by { font-size: .68rem; }
+  #boardBarMenu { padding: 3px 8px; margin-bottom: .35rem; line-height: 1.35; }
+  .maincol:has(#boardBarGame.board-long) .log { min-height: 0; max-height: 8vh; }
+  #boardBarGame.board-long .board-text { max-height: 8vh; font-size: .72rem; line-height: 1.35; }
+  #boardBarGame.board-long { padding: 2px 8px; margin-bottom: 0; }
+}
+
+@media (max-height: 680px) {
+  .board-bar { line-height: 1.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-bar { transition: none; }
+}
+
+</style>
+  <style>
+/* ==================================================================
+ * v1.5.7 · 微信提示条 / 文字版存档面板
+ * 只吃主题变量，不加模糊与无限动画（性能红线）
+ * ================================================================== */
+
+.wechat-warn {
+  width: 100%;
+  box-sizing: border-box;
+  padding: .55rem .8rem;
+  margin: 0 0 .6rem;
+  border: 1px solid var(--red, #e08a8a);
+  border-left: 3px solid var(--red, #e08a8a);
+  border-radius: 10px;
+  background: rgba(190, 80, 80, .12);
+  color: var(--fg, #f0ecf5);
+  font-size: .84rem;
+  line-height: 1.62;
+}
+.wechat-warn.hidden { display: none; }
+.wechat-warn b { color: var(--red, #f0a0a0); }
+
+.st-panel { display: flex; flex-direction: column; gap: 9px; font-size: .86rem; }
+.st-warn {
+  padding: 7px 10px; border-radius: 8px; line-height: 1.65;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .05);
+  color: var(--dim); font-size: .82rem;
+}
+.st-warn b { color: var(--gold); }
+.st-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.st-row .btn { margin: 0; padding: 5px 10px; font-size: .82rem; }
+.st-pass { color: var(--dim); font-size: .8rem; }
+.st-pass input {
+  flex: 1 1 150px; min-width: 110px; padding: 5px 8px; font-size: .82rem;
+  border-radius: 7px; border: 1px solid var(--line);
+  background: rgba(0, 0, 0, .22); color: var(--fg, #f0ecf5);
+}
+#stText {
+  width: 100%; box-sizing: border-box; min-height: 130px; max-height: 30vh;
+  resize: vertical; padding: 8px 10px; border-radius: 9px;
+  border: 1px solid var(--line); background: rgba(0, 0, 0, .26);
+  color: var(--fg, #f0ecf5); font-family: ui-monospace, Consolas, monospace;
+  font-size: .74rem; line-height: 1.5; word-break: break-all;
+}
+.st-msg { color: var(--green); font-size: .8rem; line-height: 1.55; min-height: 1.5em; }
+
+@media (max-height: 720px) {
+  #stText { min-height: 90px; max-height: 22vh; }
+  .st-panel { gap: 6px; }
+}
+
+</style>
 </head>
 
 <body>
@@ -3178,6 +3408,11 @@
   <div id="startScreen" class="screen">
     <div class="school-brand" id="schoolBrand"></div>
     <h1 data-i18n="app.title">中考人生模拟器</h1>
+
+    <!-- 留言板 · 存档槽位上方。内容全在 js/00d-board.js，改那个文件即可 -->
+    <div class="board-bar" id="boardBarMenu" aria-label="留言板"></div>
+    <!-- 微信环境提示：只在微信内置浏览器显示，见 js/18c-save-text.js -->
+    <div class="wechat-warn hidden" id="wechatWarn" role="alert"></div>
 
     <div class="card premium-bg" data-icon="💾" style="position:relative;overflow:hidden">
       <div class="ink-decoration"></div>
@@ -3204,6 +3439,7 @@
         <button class="btn" id="btnChangelog" onclick="openDocLive('changelog')">🆕 更新日志</button>
         <button class="btn" id="btnCredits" onclick="openDocLive('credits')">🙏 鸣谢列表</button>
         <button class="btn msg-btn" id="btnMessages" onclick="openMessages()" aria-label="消息">📬 消息<span class="msg-badge" id="msgBadge" style="display:none"></span></button>
+        <button class="btn" id="btnSaveText" onclick="openSaveText()">📤 整份备份</button>
       </div>
     </div>
 
@@ -3275,6 +3511,8 @@
       <!-- 右栏：日志 + 本周行动 -->
       <div class="maincol">
         <div class="log" id="log" data-icon="📜"></div>
+        <!-- 留言板 · 每周行动上方，一周换一句 -->
+        <div class="board-bar" id="boardBarGame" aria-label="留言板"></div>
         <div class="opts" id="actionPanel" data-icon="🎯"></div>
       </div>
     </div>
@@ -3307,8 +3545,8 @@
  * ============================================================ */
 
 const GAME_DOCS = {
-  guide: {title: "新手介绍", html: "<h2>新手介绍</h2><p>从初一走到中考，一共 120 周，一学期 20 周。寒暑假不占周数，顶栏改显「寒假 / 暑假」。</p><hr class=\"mdhr\"><h3>开局</h3><p>创角是一页单独的界面：填名字（也可以直接点五个随机姓名里的一个）、选<b>真实度</b>、<b>难度</b>、<b>从哪个学期开始</b>。</p><ul><li>真实度：游戏（数值全给）/ 模拟（属性只给档位）/ 真实（沿用旧版，条类只有长度）。经济在任何模式都是数字</li><li>难度：简单 / 一般 / 困难 / 地狱</li><li>起点：六个学期都能开，终点统一是初三下中考。从生地会考之后开局，要自己填两科成绩</li></ul><p>游戏、模拟模式还能开局自选天赋：从 20 个候选里挑，正面等级和减负面等级不能超额度（游戏 6 点、模拟 4 点），互相排斥的不能一起选。真实模式沿用旧规则，天赋在玩的过程中长出来。</p><hr class=\"mdhr\"><h3>一周怎么过</h3><p>每周有一格「剩余时间」，行动和事件选项都从里面扣。付不起的按钮是灰的。用完自动收周，也可以随时点「进入下一周」；没用完的时间折算成健康。</p><table class=\"mdtable\"><tr><th>行动</th><th>效果</th></tr><tr><td>📖 学习</td><td>涨学力，掉一点健康、涨一点压力</td></tr><tr><td>✏️ 做题</td><td>选科目、选 1~5 道，题越多耗时间越多</td></tr><tr><td>🏃 运动</td><td>换身体底子，可能连锁运动事件</td></tr><tr><td>😴 休息</td><td>回健康、降压力</td></tr><tr><td>👥 社交 / 🎮 娱乐</td><td>涨社交 / 放松</td></tr><tr><td>🏠 要零花钱</td><td>看亲情，不耗时间；亲情低时一周一次，高时两次</td></tr><tr><td>📚 读书</td><td>推进书的进度，读完有反馈</td></tr></table><p>周末能排一张时间表：周六上下午、周日上下午四段，安排会留到下周，上午学习、下午社交各有加成。收周时会列出完成几段、跳过几段和原因。</p><p>每次选完都有回话弹窗，解锁了天赋或成就也写在同一个弹窗里。</p><hr class=\"mdhr\"><h3>文具袋</h3><p>学习、做题、读书要有一支能写字的笔；铅笔还得配橡皮。运动有球拍更好，没有也能去。文具会磨损，归零就报废并提示，得去小卖部买新的。文具袋本身也会用坏，坏了叫「散落」，效率变低、更容易丢东西。</p><ul><li>小卖部卖固定价的文具；周末上网每周刷新几件，价格有浮动</li><li>书是特殊的文具，有阅读进度条，投入时间推进，不同书快慢不一样</li><li>网上每周也刷几本书；借来的书到期会还回去</li><li>游戏 / 模拟模式看得见耐久数字，真实模式只看条长</li></ul><p>每周袋里的文具还会结算一点学力，书签一类的小物件给点别的好处。</p><hr class=\"mdhr\"><h3>分数（总分 530）</h3><p>三段算。</p><p><b>生地会考</b>在初二下期末，考完锁死，初三不再学这两科。<b>实验操作</b>：生物、物理、化学各 10 分。第一次认真做当场拿满，敷衍了要补考，补考也能拿 10 分，但要多付压力、心态、健康。<b>中考</b>在初三下期末，考语数英物化史政，合上锁死的生地成绩折算：语数英 ×100%，物理 ×50%，史政 ×40%，生物 ×40%，地理化学 ×30%。</p><p>语文 87 分以后越往上越难，90 是坎。物化生卷面满分 90，剩下 10 分在实验台上拿。</p><hr class=\"mdhr\"><h3>假期和节日</h3><p>假期钱够会问要不要出门。省内约 110 起走两站，全国约 480 起走三站，选完线路弹地图，每个景点有自己的文案和选择。钱只够一站也能出发。国庆七天另开省内短途，一站就回。</p><p>占整周的节日：国庆、元旦、清明、劳动节。放一天半天的：中秋、端午、五四、教师节。寒暑假各有自己的一套事件，几条还能连着走下去。</p><hr class=\"mdhr\"><h3>天赋</h3><p>正面天赋靠学和读长出来，读书不会给出身类天赋。负面天赋能「破茧」消掉：厌学坚持学、网瘾好好休息、拖延症坚持做题，面板上有进度。久不练的正面天赋也会退化，部分天赋能蜕变升级。</p><p>成就在条件达成当场弹出来。</p><hr class=\"mdhr\"><h3>学校里的几条规矩</h3><ul><li>手机零容忍。周末带了手机，接下来几周可能遇上突击检查，被抓后果很重</li><li>社团课大约一周有一周没有。轮到那周可以选不去，不去就不会出现社团教室里的故事</li><li>抢社团在每学年上学期第 3~5 周的周末，三年各一次，手慢无。已经入社的，报名时第一项是续留</li><li>效率、悟性、社交、亲情在后台照算；真实模式主面板只看心态、经济、健康、压力四项</li><li>压力连续三周爆表会提前离场</li></ul><hr class=\"mdhr\"><h3>别的</h3><ul><li>九套主题可换，四季那套会随校历换颜色</li><li>主菜单有消息栏，版本通知都放那儿</li><li>主菜单摆一局五子棋、背景音乐设置不写进存档；周末时间表会跟着存档走</li><li>结局不只看分数，还有艺考、体校、职高等去向</li><li>三个存档槽，每周结束自动存一次</li></ul>"},
-  changelog: {title: "更新日志", html: "<h2>更新日志</h2><h2>内测1.5.5 公测1.0.1</h2><p>2026-11-13</p><ul><li>九套主题，新增会随季节慢慢变色的「四季」</li><li>三年 120 周，寒暑假不占周数；假期能出门旅游，节假日有专属事件</li><li>中考分三段结算：生地会考、实验操作、毕业中考，总分 530</li><li>创角单独一页：三档真实度、四档难度，六个学期都能开局，还能自选天赋</li><li>一周按「剩余时间」自由安排，周末能排时间表；做题可选科目、一次 1~5 道，题库 493 题</li><li>文具袋只有笔和橡皮占格子，小卖铺分类摆开全部文具与书；笔会磨坏，书有阅读进度，读完能再翻一遍</li><li>事件多了不少：十三社团各 8 条，另有校园日常和能走很久的长线剧情；天赋会影响遇到什么事</li><li>每次选择都有回话，解锁天赋和成就当场弹出来；内置五子棋、背景音乐和消息栏</li><li>旧存档能直接接着玩；界面更流畅，文案重写过一遍，真实模式下不再显示具体数值</li><li>修了买完文具还提示没笔、以及棋盘在部分屏幕上不是正方形的问题</li></ul>"},
+  guide: {title: "新手介绍", html: "<h2>新手介绍</h2><p>从初一走到中考，一共 120 周，一学期 20 周。寒暑假不占周数，顶栏改显「寒假 / 暑假」。</p><hr class=\"mdhr\"><h3>开局</h3><p>创角是一页单独的界面：填名字（也可以直接点五个随机姓名里的一个）、选<b>真实度</b>、<b>难度</b>、<b>从哪个学期开始</b>。</p><ul><li>真实度：游戏（数值全给）/ 模拟（属性只给档位）/ 真实（沿用旧版，条类只有长度）。经济在任何模式都是数字</li><li>难度：简单 / 一般 / 困难 / 地狱</li><li>起点：六个学期都能开，终点统一是初三下中考。从生地会考之后开局，要自己填两科成绩</li></ul><p>游戏、模拟模式还能开局自选天赋：从 20 个候选里挑，正面等级和减负面等级不能超额度（游戏 6 点、模拟 4 点），互相排斥的不能一起选。真实模式沿用旧规则，天赋在玩的过程中长出来。</p><hr class=\"mdhr\"><h3>一周怎么过</h3><p>每周有一格「剩余时间」，行动和事件选项都从里面扣。付不起的按钮是灰的。用完自动收周，也可以随时点「进入下一周」；没用完的时间折算成健康。</p><table class=\"mdtable\"><tr><th>行动</th><th>效果</th></tr><tr><td>📖 学习</td><td>涨学力，掉一点健康、涨一点压力</td></tr><tr><td>✏️ 做题</td><td>选科目、选 1~5 道，题越多耗时间越多</td></tr><tr><td>🏃 运动</td><td>换身体底子，可能连锁运动事件</td></tr><tr><td>😴 休息</td><td>回健康、降压力</td></tr><tr><td>👥 社交 / 🎮 娱乐</td><td>涨社交 / 放松</td></tr><tr><td>🏠 要零花钱</td><td>看亲情，不耗时间；亲情低时一周一次，高时两次</td></tr><tr><td>📚 读书</td><td>推进书的进度，读完有反馈</td></tr></table><p>周末能排一张时间表：周六上下午、周日上下午四段，安排会留到下周，上午学习、下午社交各有加成。收周时会列出完成几段、跳过几段和原因。</p><p>每次选完都有回话弹窗，解锁了天赋或成就也写在同一个弹窗里。</p><hr class=\"mdhr\"><h3>文具袋</h3><p>学习、做题、读书要有一支能写字的笔；铅笔还得配橡皮。运动有球拍更好，没有也能去。文具会磨损，归零就报废并提示，得去小卖部买新的。文具袋本身也会用坏，坏了叫「散落」，效率变低、更容易丢东西。</p><ul><li>小卖部卖固定价的文具；周末上网每周刷新几件，价格有浮动</li><li>书是特殊的文具，有阅读进度条，投入时间推进，不同书快慢不一样</li><li>网上每周也刷几本书；借来的书到期会还回去</li><li>游戏 / 模拟模式看得见耐久数字，真实模式只看条长</li></ul><p>每周袋里的文具还会结算一点学力，书签一类的小物件给点别的好处。</p><hr class=\"mdhr\"><h3>分数（总分 530）</h3><p>三段算。</p><p><b>生地会考</b>在初二下期末，考完锁死，初三不再学这两科。<b>实验操作</b>：生物、物理、化学各 10 分。第一次认真做当场拿满，敷衍了要补考，补考也能拿 10 分，但要多付压力、心态、健康。<b>中考</b>在初三下期末，考语数英物化史政，合上锁死的生地成绩折算：语数英 ×100%，物理 ×50%，史政 ×40%，生物 ×40%，地理化学 ×30%。</p><p>语文 87 分以后越往上越难，90 是坎。物化生卷面满分 90，剩下 10 分在实验台上拿。</p><hr class=\"mdhr\"><h3>假期和节日</h3><p>假期钱够会问要不要出门。省内约 110 起走两站，全国约 480 起走三站，选完线路弹地图，每个景点有自己的文案和选择。钱只够一站也能出发。国庆七天另开省内短途，一站就回。</p><p>占整周的节日：国庆、元旦、清明、劳动节。放一天半天的：中秋、端午、五四、教师节。寒暑假各有自己的一套事件，几条还能连着走下去。</p><hr class=\"mdhr\"><h3>天赋</h3><p>正面天赋靠学和读长出来，读书不会给出身类天赋。负面天赋能「破茧」消掉：厌学坚持学、网瘾好好休息、拖延症坚持做题，面板上有进度。久不练的正面天赋也会退化，部分天赋能蜕变升级。</p><p>成就在条件达成当场弹出来。</p><hr class=\"mdhr\"><h3>学校里的几条规矩</h3><ul><li>手机零容忍。周末带了手机，接下来几周可能遇上突击检查，被抓后果很重</li><li>社团课大约一周有一周没有。轮到那周可以选不去，不去就不会出现社团教室里的故事</li><li>抢社团在每学年上学期第 3~5 周的周末，三年各一次，手慢无。已经入社的，报名时第一项是续留</li><li>效率、悟性、社交、亲情在后台照算；真实模式主面板只看心态、经济、健康、压力四项</li><li>压力连续三周爆表会提前离场</li></ul><hr class=\"mdhr\"><h3>别的</h3><ul><li>九套主题可换，四季那套会随校历换颜色</li><li>主菜单有消息栏，版本通知都放那儿</li><li>主菜单摆一局五子棋、背景音乐设置不写进存档；周末时间表会跟着存档走</li><li>结局不只看分数，还有艺考、体校、职高等去向</li><li>三个存档槽，每周结束自动存一次</li><li>想留个备份：回主菜单，在那个槽位上点「📤 导出」，复制文字或存成 .txt。换设备后把文字粘回任意空槽的「📥 导入」，点一次就好，别的槽不会动。复制时换行丢了、开头那行丢了，都还能认出来。复制时换行被吃掉、变成一整段也没事，整段粘回来照样能读</li></ul>"},
+  changelog: {title: "更新日志", html: "<h2>更新日志</h2><h2>内测1.6.0 公测1.0.2</h2><p>2026-11-30</p><ul><li>新增留言板功能</li><li>丰富背景音乐曲库</li></ul><h2>内测1.5.5 公测1.0.1</h2><p>2026-11-13</p><ul><li>九套主题，新增会随季节慢慢变色的「四季」</li><li>三年 120 周，寒暑假不占周数；假期能出门旅游，节假日有专属事件</li><li>中考分三段结算：生地会考、实验操作、毕业中考，总分 530</li><li>创角单独一页：三档真实度、四档难度，六个学期都能开局，还能自选天赋</li><li>一周按「剩余时间」自由安排，周末能排时间表；做题可选科目、一次 1~5 道，题库 493 题</li><li>文具袋只有笔和橡皮占格子，小卖铺分类摆开全部文具与书；笔会磨坏，书有阅读进度，读完能再翻一遍</li><li>事件多了不少：十三社团各 8 条，另有校园日常和能走很久的长线剧情；天赋会影响遇到什么事</li><li>每次选择都有回话，解锁天赋和成就当场弹出来；内置五子棋、背景音乐和消息栏</li><li>旧存档能直接接着玩；界面更流畅，文案重写过一遍，真实模式下不再显示具体数值</li><li>修了买完文具还提示没笔、以及棋盘在部分屏幕上不是正方形的问题</li></ul>"},
   credits: {title: "鸣谢列表", html: "<h2>鸣谢列表</h2><h3>团队核心</h3><p>红塔中学（学生团队）</p><ul><li>2027届8班 夏毅夫 核心代码构建，github仓库提供者</li><li>2027届5班 林钰航 代码边界测试，开发工具提供者</li><li>2027届5班 尹鹏骁 结局数值判断与发展方向提供者</li><li>2027届5班 蔡家骏 中文指令与玩家开放式内容编辑灵感提供者</li><li>2027届8班 毛予行 旅游副本idea提供者</li></ul><p>红塔中学（老师）</p><ul><li>邓瑞老师 自治社团项目的支持者与核心审核员</li><li>王加平校长与学校的诸位老师 该项目的舞台提供与支持者</li></ul><p>校外人员</p><ul><li>deepseek 免费开源的才是真正的代码精神！</li><li>杨方烨 编程大佬，该项目初期的指引者</li><li>文艺清 游戏边界BUG的超强寻找者</li></ul><p>...欢迎更多人参与我们的项目，如果你发现了BUG或提供了新的idea，和维护者说，这里给你单开一行</p><h3>立项与开发</h3><p><b>玉溪市红塔中学（玉溪一中附属中学）社团开发项目</b></p><p>由学校社团学生自主开发，用于全校展示与教学实践。</p><h3>指导</h3><ul><li>感谢学校老师对游戏内容的审核与指导</li><li>感谢社团指导的组织协调</li></ul><h3>特别感谢</h3><p>感谢每一位试玩并给出意见的同学。这个游戏能被玩完、被讨论、被吐槽，就是它存在的意义。</p>"}
 };
 
@@ -3546,6 +3784,25 @@ function openDoc(key) {
           "消息不多，但每封都是真的。",
           "—— 红塔中学社团开发组"
         ]
+      },
+
+      /* ---------------- 第二封信 · 2026-11-30 ----------------
+       * 维护者 2026-11-30 亲自重写，原文一字不改，只按语义分成 4 段。
+       * 上一版把「里面有同学的签名与留言」漏成了「里面。」，这次补齐。
+       * 别润色、别改「泥嚎」「AI味已经溢出屏幕」这些口吻。
+       * date 用列表统一的 YYYY-MM-DD（就是维护者写的 2026.11.30）。 */
+      {
+        id: "msg-002",
+        date: "2026-11-30",
+        tag: "公告",
+        title: "泥嚎，我们需要你的投稿",
+        pin: true,
+        lines: [
+          "泥嚎！这里是红塔中学online的开发部，很显然这次的消息不是AI写的了，上次那篇AI味已经溢出屏幕了吧？",
+          "行了，说正事，正式版1.0.2最主要的更新就是你们选择本周行动上面的留言板，你们应该不难发现里面有同学的签名与留言。",
+          "欢迎大家投稿，内容包括：事件，背景音乐，一些创意，同学们的个性留言签名以及所有的文本内容。",
+          "投稿地址，我们的邮箱：HTZX-TowerCode@163.com"
+        ]
       }
 
       /* ★ 加新消息：在上面那项的 }, 后面加一个逗号，然后照着抄一块。
@@ -3671,6 +3928,453 @@ function openDoc(key) {
        * 所以这里用 afterRender 把「返回列表」接回去。 */
       const btns = document.querySelectorAll("#modalOpts button");
       if (btns[0]) btns[0].onclick = () => {openMessages();};
+    }
+
+</script>
+  <script>
+/* ==== 00d-board.js ==== */
+/* ==================================================================
+ * 内容层 · 留言板（主菜单存档上方 / 游戏内每周行动上方）
+ * ------------------------------------------------------------------
+ *
+ * ★★ 给要改文案的同学：只改这个文件，别的一行都不用动 ★★
+ *
+ *   【怎么改】
+ *     1. 在本地 clone 下来的仓库里，用记事本 / VS Code 打开本文件
+ *     2. 在下面三个数组的任意一个里加一行，照着已有行的样子写
+ *     3. 保存（Ctrl+S）
+ *     4. 刷新网页 —— 新句子立刻出现，不用跑任何命令
+ *     5. git commit + push 回 GitHub —— 别人打开也是新的
+ *
+ *   【为什么是 .js 不是 .md / .txt】
+ *     双击 index.html 打开（file:// 协议）时，浏览器不允许页面去读
+ *     旁边的 .md / .json / .txt（会被 CORS 拦掉）。只有 <script src>
+ *     加载的 .js 能直接读。这个文件在 index.html 里有一行引用，
+ *     所以改的是「原码」，不是任何生成物 —— 传回 GitHub 就生效。
+ *
+ *   【两种写法，随便挑】
+ *     "一句话。"                              纯文本，最省事
+ *     {t: "一句话", by: "出处 / 签名"}        要标出处或署名时用这个
+ *
+ *     中文引号、破折号、书名号都能直接用；别写 HTML 标签。
+ *     一行一条，**每行末尾都加英文逗号 ,（最后一行也加）** —— 这样往下接新行不会写坏文件。
+ *     别用英文双引号包住句子里再出现英文双引号，会截断。
+ *
+ *   【三块内容】
+ *     BOARD_TIPS      玩法提示与介绍（下面已有一批）
+ *     BOARD_QUOTES    诗句 / 短文案，引用必须标出处（下面已有一批）
+ *     BOARD_CLASSMATE 同学投稿，可留签名 —— 维护者已补了 5 条
+ *                     （含长诗），继续往下加就行
+ *
+ *   【两套节奏 · v1.5.9】
+ *     · 主菜单：**每 20 秒自动换一句，刷新页面也换一句**（维护者要求）。
+ *       按固定步长走确定性洗牌，一轮（= 句子总数）内不重复，不会乱跳。
+ *       想改间隔就改下面的 BOARD_MENU_MS。
+ *     · 游戏内：仍是 **一周一句**，按 S.week 走；读档、刷新都不变。
+ *       同学投稿单独一路：**每五周必定出现至少一次**，窗口内哪一周出
+ *       由存档种子决定，不同存档错开；5 条投稿依次轮转。
+ *     想让句子更多，直接往数组里加就行，不用改任何逻辑。
+ *     长句（超过 42 字）会完整显示、可滚动看完，不会打省略号。
+ *
+ *   【单文件版 game.html】
+ *     那是发给老师审核的打包快照，改完本文件后跑一次
+ *       node tools/make-single.js
+ *     才会同步。仓库主入口 index.html 不需要这一步。
+ *
+ * 维护等级：内容层（表格随便改）/ 下面的函数别乱动
+ * ================================================================== */
+
+    /* ------------------------------------------------------------------
+     * 一 · 玩法提示与介绍
+     * 写得像写在黑板角上的字：短、具体、不总结、不升华。
+     * v1.6.0 又添了一批更有人味的：俏皮、吐槽、同学口吻、反问，
+     * 同一件事换个说法，别整块读下来像说明书
+     * ------------------------------------------------------------------ */
+    const BOARD_TIPS = [
+      /* v1.6.1 · 老版那些说明书写法的，要么删、要么改口。
+       * 同一个机制只留一句，别连着几周都在讲同一件事。 */
+      "你可以在 6 个学期都开局，不过终点都会是初三下册哦。",
+      "寒暑假不占周号，白捡的，别客气。",
+      "三年一百二十周，你打算怎么花。",
+      "从初二下开局，得先填生地成绩哦。",
+      "生地会考在初二下期末，考完这两科就锁死啦。",
+      "实验操作第一次认真做，当场就能拿满十分。",
+      "语文过了 87，再往上像是爬坡，还带风的那种。",
+      "做题能选科目，一次一到五道，随你。",
+      "初一没有物理化学，别翻了。",
+      "上午念书，下午找人说话，就这么排。",
+      "周末排过一次表，下周直接沿用，懒人福音。",
+      "周末四段全排学习，你是想把自己排成课表吗。",
+      "点「进入下一周」，没用完的时间折成健康。",
+      "读档回同一周，剩下的时间还在，不会清零。",
+      "地狱难度心态掉到 20 以下，学习那几个按钮就锁了。",
+      "真实模式没数字，看条长短，凭感觉过。",
+      "选完就有回话，解锁天赋和成就一块儿弹出来。",
+      "压力攒高了会连着出事。",
+      "考完试别急着走，家长看完成绩单才决定给不给零花钱。",
+      "要零花钱不花时间；亲情不到一百，一周只准问一次哦。",
+      "钱不会变负，最多就是买不了而已嘛。",
+      "假期钱够就出门，省内两站，全国三站。",
+      "钱不够买满两站也没事，去一站就能出发。",
+      "月考成就当场解锁，不用等下周。",
+      "社团一年抢一次，不想换就选续留。",
+      "周三下午，点名册上记得划掉自己。",
+      "体艺节初一少年，初二行者，初三星辰大海。",
+      "两个犯冲的天赋不会同时到手，会折成悟性。",
+      "正面天赋久不练会退化，负面的能破茧消掉。",
+      "成就和天赋图鉴都在顶栏，漏了哪些自己翻。",
+      "旧存档直接读，文具袋会给你补上。",
+      "主题随便换，存档又不会生气。",
+      "四季主题跟着月份变色，夏转秋那一段最好看。",
+      "消息红点就是没读，点开就记住啦。",
+      "主菜单也能摆一局五子棋，不记进任何存档。",
+      "横着拿手机也行，棋盘照样是方的。",
+      "音乐能导入自己的歌，音量会记住。",
+
+      /* 文具与书 */
+      "只有笔和橡皮占格子，别的放心塞。",
+      "铅笔得配橡皮，不然做题那栏还是灰的。",
+      "笔快没水了就去小卖部，一支碳素笔十二块。",
+      "笔没水了还硬写，卷子上只会多一个墨团。",
+      "橡皮越擦越小，等它没了才想起来买，晚啦。",
+      "抽屉里那支没墨的笔，真的该扔了。",
+      "笔报废会弹一下，买支新的就亮了呀。",
+      "米线要趁热，笔也得趁早买。",
+      "别问我怎么知道的，上周刚栽过。",
+      "文具袋拉链一坏就散落，东西容易丢，念书也慢。",
+      "事件里写「笔丢了」，文具袋里就真少一支。",
+      "书读完还能再翻，又不收你第二次钱。",
+      "一个存档里，同一种书只留一本哦。",
+      "借来的书到周自己会回去，别替它操心。",
+
+      /* 短句 · 走廊里的声音 */
+      "铃响前那五分钟，走廊最吵。",
+      "考砸那天，先歇一会儿再翻书？",
+      "心情差的时候硬学，字看得进去吗。",
+    ];
+
+    /* ------------------------------------------------------------------
+     * 二 · 诗句与短文案
+     * by 写作者 + 篇名；民谚 / 古联标成「古联」「民谚」，不硬安作者
+     * 有意掺了闲适、写景、送别，不全是鸡血
+     * ------------------------------------------------------------------ */
+    const BOARD_QUOTES = [
+      {t: "长风破浪会有时，直挂云帆济沧海", by: "李白《行路难》"},
+      {t: "会当凌绝顶，一览众山小", by: "杜甫《望岳》"},
+      {t: "不畏浮云遮望眼，自缘身在最高层", by: "王安石《登飞来峰》"},
+      {t: "欲穷千里目，更上一层楼", by: "王之涣《登鹳雀楼》"},
+      {t: "大鹏一日同风起，扶摇直上九万里", by: "李白《上李邕》"},
+      {t: "鹏北海，凤朝阳。又携书剑路茫茫", by: "辛弃疾《鹧鸪天·送廓之秋试》"},
+      {t: "希君生羽翼，一化北溟鱼", by: "李白《江夏使君叔席上赠史郎中》"},
+      {t: "春风得意马蹄疾，一日看尽长安花", by: "孟郊《登科后》"},
+      {t: "一鸣从此始，相望青云端", by: "刘禹锡《送韦秀才道冲赴制举》"},
+      {t: "莫等闲，白了少年头，空悲切", by: "岳飞《满江红》"},
+      {t: "千淘万漉虽辛苦，吹尽狂沙始到金", by: "刘禹锡《浪淘沙》"},
+      {t: "沉舟侧畔千帆过，病树前头万木春", by: "刘禹锡《酬乐天扬州初逢席上见赠》"},
+      {t: "山重水复疑无路，柳暗花明又一村", by: "陆游《游山西村》"},
+      {t: "天生我材必有用", by: "李白《将进酒》"},
+      {t: "江山代有才人出，各领风骚数百年", by: "赵翼《论诗》"},
+      {t: "我劝天公重抖擞，不拘一格降人才", by: "龚自珍《己亥杂诗》"},
+      {t: "落红不是无情物，化作春泥更护花", by: "龚自珍《己亥杂诗》"},
+      {t: "路漫漫其修远兮，吾将上下而求索", by: "屈原《离骚》"},
+      {t: "少壮不努力，老大徒伤悲", by: "汉乐府《长歌行》"},
+      {t: "盛年不重来，一日难再晨", by: "陶渊明《杂诗》"},
+      {t: "及时当勉励，岁月不待人", by: "陶渊明《杂诗》"},
+      {t: "读书不觉已春深，一寸光阴一寸金", by: "王贞白《白鹿洞二首》"},
+      {t: "少年易老学难成，一寸光阴不可轻", by: "朱熹《劝学诗》"},
+      {t: "三更灯火五更鸡，正是男儿读书时", by: "颜真卿《劝学诗》"},
+      {t: "黑发不知勤学早，白首方悔读书迟", by: "颜真卿《劝学诗》"},
+      {t: "明日复明日，明日何其多", by: "文嘉《明日歌》"},
+      {t: "我生待明日，万事成蹉跎", by: "文嘉《明日歌》"},
+      {t: "业精于勤，荒于嬉", by: "韩愈《进学解》"},
+      {t: "书山有路勤为径，学海无涯苦作舟", by: "古联"},
+      {t: "读书破万卷，下笔如有神", by: "杜甫《奉赠韦左丞丈二十二韵》"},
+      {t: "纸上得来终觉浅，绝知此事要躬行", by: "陆游《冬夜读书示子聿》"},
+      {t: "问渠那得清如许？为有源头活水来", by: "朱熹《观书有感》"},
+      {t: "不积跬步，无以至千里", by: "荀子《劝学》"},
+      {t: "千里之行，始于足下", by: "《老子》"},
+      {t: "学而不思则罔，思而不学则殆", by: "《论语·为政》"},
+      {t: "温故而知新，可以为师矣", by: "《论语·为政》"},
+      {t: "知之者不如好之者，好之者不如乐之者", by: "《论语·雍也》"},
+      {t: "三人行，必有我师焉", by: "《论语·述而》"},
+      {t: "敏而好学，不耻下问", by: "《论语·公冶长》"},
+      {t: "行到水穷处，坐看云起时", by: "王维《终南别业》"},
+      {t: "竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生", by: "苏轼《定风波》"},
+      {t: "莫听穿林打叶声，何妨吟啸且徐行", by: "苏轼《定风波》"},
+      {t: "回首向来萧瑟处，归去，也无风雨也无晴", by: "苏轼《定风波》"},
+      {t: "谁道人生无再少？门前流水尚能西", by: "苏轼《浣溪沙》"},
+      {t: "采菊东篱下，悠然见南山", by: "陶渊明《饮酒》"},
+      {t: "问君何能尔？心远地自偏", by: "陶渊明《饮酒》"},
+      {t: "好读书，不求甚解", by: "陶渊明《五柳先生传》"},
+      {t: "山光悦鸟性，潭影空人心", by: "常建《题破山寺后禅院》"},
+      {t: "等闲识得东风面，万紫千红总是春", by: "朱熹《春日》"},
+      {t: "横看成岭侧成峰，远近高低各不同", by: "苏轼《题西林壁》"},
+      {t: "不识庐山真面目，只缘身在此山中", by: "苏轼《题西林壁》"},
+      {t: "静以修身，俭以养德", by: "诸葛亮《诫子书》"},
+      {t: "非淡泊无以明志，非宁静无以致远", by: "诸葛亮《诫子书》"},
+      {t: "夫学须静也，才须学也", by: "诸葛亮《诫子书》"},
+      {t: "海内存知己，天涯若比邻", by: "王勃《送杜少府之任蜀州》"},
+      {t: "莫愁前路无知己，天下谁人不识君", by: "高适《别董大》"},
+      {t: "洛阳亲友如相问，一片冰心在玉壶", by: "王昌龄《芙蓉楼送辛渐》"},
+      {t: "举头望明月，低头思故乡", by: "李白《静夜思》"},
+      {t: "独坐幽篁里，弹琴复长啸", by: "王维《竹里馆》"},
+      {t: "空山新雨后，天气晚来秋", by: "王维《山居秋暝》"},
+      {t: "明月松间照，清泉石上流", by: "王维《山居秋暝》"},
+      {t: "人闲桂花落，夜静春山空", by: "王维《鸟鸣涧》"},
+      {t: "春眠不觉晓，处处闻啼鸟", by: "孟浩然《春晓》"},
+      {t: "野火烧不尽，春风吹又生", by: "白居易《赋得古原草送别》"},
+      {t: "星垂平野阔，月涌大江流", by: "杜甫《旅夜书怀》"},
+      {t: "无边落木萧萧下，不尽长江滚滚来", by: "杜甫《登高》"},
+      {t: "两个黄鹂鸣翠柳，一行白鹭上青天", by: "杜甫《绝句》"},
+      {t: "窗含西岭千秋雪，门泊东吴万里船", by: "杜甫《绝句》"},
+      {t: "停车坐爱枫林晚，霜叶红于二月花", by: "杜牧《山行》"},
+      {t: "小荷才露尖尖角，早有蜻蜓立上头", by: "杨万里《小池》"},
+      {t: "接天莲叶无穷碧，映日荷花别样红", by: "杨万里《晓出净慈寺送林子方》"},
+      {t: "一山有四季，十里不同天", by: "云南民谚"},
+    ];
+
+    /* ------------------------------------------------------------------
+     * 三 · 同学投稿（维护者提供，可继续加）
+     * ------------------------------------------------------------------
+     * 加的时候照下面这样写一行就行，签名可留可不留：
+     *
+     *   "晚自习铃响前那五分钟，走廊上全是跑回教室的脚步声。",
+     *   {t: "考砸那天，我妈没骂我，给我煮了碗米线。", by: "初三（4）班 · 小林"},
+     *   {t: "黑板上没擦干净的那道辅助线，我记了三年。", by: "2027 届 8 班"},
+     *
+     * 不写 by 就只显示句子；写了 by 就当作签名显示在右下角。
+     * 别编同学名字 —— 只放真的有人投来的。
+     * ------------------------------------------------------------------ */
+    const BOARD_CLASSMATE = [
+      {t: "世界灿烂盛大，欢迎回家", by:"《全球高考》"},
+      {t: "最好的答卷，是世界安宁，教育的资源，请你普及硝烟的大地，飞啊，请看见黎明，别被折断羽翼",by:"2027届可盼听宁"},
+      {t: "春山应当为我惊愕，不只为平生错落，更为我孤身踏雪，未改旧时轮廓。我来时群星正落，去后野草自蓬勃，若你问起平生曲折，山月已替我答过",by:"千重山"},
+      {t: "当行囊装上远方的重量，脚步叩响未名的渴望，勇气是暗夜不灭的星光，在风里稳稳地亮，若骤雨打湿单薄的肩膀，请抬头看云层怎样流淌，那被遮住的、更深的明亮，正静静滤过沧桑，不必燃烧成灼人的太阳，把每寸光都照向八方，请做那枚淡泊的月亮，在属于自己的轨道上，圆缺皆成诗行",by:"千重山"},
+      {t:"沙漠之狐向你致敬！",by:"2027届张司诺"},
+    ];
+
+
+    /* ==================================================================
+     * 下面是不用改的逻辑
+     * ================================================================== */
+
+    function boardNorm(x, g) {
+      if (typeof x === "string") return {t: x, by: "", _g: g};
+      if (x && typeof x === "object") return {t: String(x.t || ""), by: String(x.by || ""), _g: g};
+      return null;
+    }
+
+    /* 三组按「提示 → 诗句 → 同学」拼起来。
+     * 每次取都重新读数组 —— 这样维护者改完文件、刷新页面就能生效，
+     * 不需要缓存，也不需要跑 sync-docs / make-single。 */
+    function boardAll() {
+      const out = [];
+      [BOARD_TIPS, BOARD_QUOTES, BOARD_CLASSMATE].forEach((list, g) => {
+        (Array.isArray(list) ? list : []).forEach(x => {
+          const it = boardNorm(x, g);
+          if (it && it.t.trim()) out.push(it);
+        });
+      });
+      return out;
+    }
+
+    /* 32 位整数哈希：同一个种子永远得到同一个结果 */
+    function boardHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    /* 确定性洗牌：Fisher-Yates，随机源完全由 seed 决定。
+     * 不用浏览器自带的随机数 —— 否则刷新页面 / 读档句子就变了。 */
+    function boardDeck(n, seed) {
+      const a = Array.from({length: n}, (_, i) => i);
+      let s = (seed >>> 0) || 1;
+      const next = () => {
+        s ^= s << 13; s >>>= 0;
+        s ^= s >>> 17;
+        s ^= s << 5;  s >>>= 0;
+        return s / 4294967296;
+      };
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    /* 第 week 周取哪一句。
+     *
+     * v1.5.7（维护者要求）：**每五周至少出现一次同学留言**。
+     * 把周切成 5 周一段的窗口，窗口内哪一周出同学句由种子决定
+     * （不同存档位置错开，不是永远卡在第 1 周）。其余 4 周只从
+     * 非同学池里洗牌，一轮内不重复；同学句自己也按窗口轮转，
+     * 5 条投稿会依次出现，不会连着五周都是同一条。
+     *
+     * 两个池分开洗，互不干扰：加/删同学投稿不会打乱提示与诗句的顺序。
+     * 没有同学投稿时自動退回原来的整池洗牌（BOARD_CLASSMATE 曾长期留空）。 */
+    function boardPick(lines, seed, week) {
+      const n = lines.length;
+      if (!n) return {t: "", by: ""};
+      const w = Math.max(0, Math.floor(week || 0));
+      const mates = lines.filter(x => x._g === 2);
+      if (mates.length) {
+        const win = Math.floor(w / 5);
+        const anchor = boardHash(String(seed) + "|mate-anchor|" + win) % 5;
+        if (w % 5 === anchor) {
+          const md = boardDeck(mates.length, boardHash(String(seed) + "|mate-order"));
+          return mates[md[win % mates.length]] || mates[0];
+        }
+        const rest = lines.filter(x => x._g !== 2);
+        if (!rest.length) return mates[win % mates.length];
+        const round = Math.floor(w / rest.length);
+        const deck = boardDeck(rest.length, boardHash(String(seed) + "|rest|" + round));
+        return rest[deck[w % rest.length]] || rest[0];
+      }
+      const round = Math.floor(w / n);
+      const deck = boardDeck(n, boardHash(String(seed) + "|" + round));
+      return lines[deck[w % n]] || lines[0];
+    }
+
+    /* 存档的种子：按槽位 + 姓名 + 起点学期算，写回 S 只是省得每次重算。
+     * 这是「可选字段」，旧档没有会自动补，也不用升 SAVE_VER ——
+     * 存档序列化是白名单，读档后重算结果完全一样。 */
+    function boardSeed() {
+      if (typeof S === "undefined" || !S) return 0;
+      if (Number.isFinite(S.boardSeed)) return S.boardSeed >>> 0;
+      const slot = (typeof slotCur !== "undefined") ? slotCur : 0;
+      const s = boardHash([S.name || "", slot, S.term || 0, S.gender || ""].join("|"));
+      S.boardSeed = s;
+      return s;
+    }
+
+    /* ------------------------------------------------------------------
+     * v1.5.9 · 主菜单「过段时间 / 刷新」自动换一句
+     * ------------------------------------------------------------------
+     * 口径：主菜单停留时每 BOARD_MENU_MS 换一句；刷新页面也换一句。
+     * **游戏内不受影响** —— 仍按 S.week 一周一句、读档稳定。
+     *
+     * 两个独立的推进量相加，得到 step：
+     *   · 会话计数：sessionStorage 里每次刷新 +1（同一标签页累计）
+     *   · 绝对时间片：每 20 秒 +1（人不动，句子也自己往前走）
+     * step 送进 boardPickMenu() 的确定性洗牌，一轮内不重复。
+     * 不用 Math.random()：不是乱跳，是按节奏往前走；切后台不算时间片跳跃。
+     * ------------------------------------------------------------------ */
+    const BOARD_MENU_MS = 20000;              // ★ 想改间隔就改这里（毫秒）
+    const BOARD_MENU_SEED = 20261113;
+    const BOARD_MENU_SESSION_KEY = "htzx_board_menu_step_v1";
+    let BOARD_MENU_SESSION_STEP = 0;
+
+    function boardMenuSessionStep() {
+      try {
+        if (typeof sessionStorage === "undefined") throw 0;
+        let n = Number(sessionStorage.getItem(BOARD_MENU_SESSION_KEY) || "0");
+        if (!isFinite(n) || n < 0) n = 0;
+        n += 1;
+        sessionStorage.setItem(BOARD_MENU_SESSION_KEY, String(n));
+        return n;
+      } catch (e) {
+        /* 微信 / 隐私模式可能禁掉 sessionStorage：秒级时间兜底，
+         * 刷新跨秒照样换；实在不行定时器也会推进。 */
+        return Math.floor(Date.now() / 1000);
+      }
+    }
+
+    function boardMenuStep() {
+      return BOARD_MENU_SESSION_STEP + Math.floor(Date.now() / BOARD_MENU_MS);
+    }
+
+    /* 主菜单专用：整池确定性洗牌，一轮内不重复。
+     * 故意**不带**五周窗口保底 —— 那是游戏内机制，主菜单只是随便看看，
+     * 别每 5 句就硬插一条同学投稿。 */
+    function boardPickMenu(lines, seed, step) {
+      const n = lines.length;
+      if (!n) return {t: "", by: ""};
+      const w = Math.max(0, Math.floor(step || 0));
+      const round = Math.floor(w / n);
+      const deck = boardDeck(n, boardHash(String(seed) + "|menu|" + round));
+      return lines[deck[w % n]] || lines[0];
+    }
+
+    /* 旧口径保留供对照 / 兼容，主菜单取句已不再用它 */
+    function boardMenuWeek() {
+      const d = new Date();
+      const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const dow = (t.getDay() + 6) % 7;
+      t.setDate(t.getDate() - dow + 3);
+      const y = t.getFullYear();
+      const first = new Date(y, 0, 4);
+      const fdow = (first.getDay() + 6) % 7;
+      first.setDate(first.getDate() - fdow + 3);
+      return y * 100 + 1 + Math.round((t - first) / (7 * 86400000));
+    }
+
+    function boardEsc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    /* 上次渲染的 key：renderHUD 会被频繁调用，内容没变就不动 DOM。
+     * 签名只取三组的长度 + 首尾两句，不构造 128 个对象 ——
+     * renderHUD 每次都跑，这里必须便宜（性能红线）。
+     * 维护者改了文案（数量或首尾句变了）也会让签名变，同页热改照样生效。 */
+    let BOARD_LAST_KEY = "";
+    function boardSig() {
+      const t = BOARD_TIPS, q = BOARD_QUOTES, m = BOARD_CLASSMATE;
+      const first = x => (typeof x === "string") ? x : ((x && x.t) || "");
+      return [t.length, q.length, m.length, first(t[0]), first(t[t.length - 1]),
+              first(q[0]), first(q[q.length - 1]), first(m[0]), first(m[m.length - 1])].join("|");
+    }
+
+    function boardRender(force) {
+      const menu = document.getElementById("boardBarMenu");
+      const game = document.getElementById("boardBarGame");
+      if (!menu && !game) return;
+
+      const startHidden = document.getElementById("startScreen");
+      const onMenu = !!(startHidden && !startHidden.classList.contains("hidden"));
+      const seed = onMenu ? BOARD_MENU_SEED : boardSeed();
+      /* 主菜单 = 时间片 + 刷新次数；游戏内 = 周数 */
+      const menuStep = onMenu ? boardMenuStep() : 0;
+      const pos = onMenu ? menuStep : ((typeof S !== "undefined" && S) ? S.week : 0);
+      const key = [onMenu ? "m" : "g", seed, pos, boardSig()].join("|");
+      if (!force && key === BOARD_LAST_KEY) return;   // 没到下一句就不重绘
+      BOARD_LAST_KEY = key;
+
+      const lines = boardAll();
+      const it = onMenu
+        ? boardPickMenu(lines, seed, menuStep)
+        : boardPick(lines, seed, pos);
+      /* 长诗（千重山那几首）一个字都不截：整条板允许变高，
+       * 超长时正文区自己可滚动 —— 内容完整，只是要拖一下看完。 */
+      const long = it.t.length > 42;
+      const cls = "board-bar" + (long ? " board-long" : "");
+      const tag = long ? "📌 留言板 · 长句可滚动" : "📌 留言板";
+      const html = '<span class="board-tag">' + tag + '</span>' +
+        '<span class="board-text">' + boardEsc(it.t) + '</span>' +
+        (it.by ? '<span class="board-by">' + boardEsc(it.by) + '</span>' : "");
+      if (menu) {menu.className = cls; menu.innerHTML = html;}
+      if (game) {game.className = cls; game.innerHTML = html;}
+    }
+
+    /* ------------------------------------------------------------------
+     * 主菜单自动轮换：每 2 秒检查一次时间片，变了才重绘（key 去重兜底）。
+     * 只在主菜单可见时跑；进游戏 / 切后台都直接返回，零开销。
+     * 没有任何 CSS 动画 —— 换句就是换文本，守住性能红线。
+     * ------------------------------------------------------------------ */
+    if (typeof window !== "undefined" && typeof document !== "undefined") {
+      BOARD_MENU_SESSION_STEP = boardMenuSessionStep();
+      setInterval(() => {
+        try {
+          if (document.hidden) return;
+          const scr = document.getElementById("startScreen");
+          if (!scr || scr.classList.contains("hidden")) return;
+          boardRender();
+        } catch (e) {}
+      }, 2000);
     }
 
 </script>
@@ -5841,6 +6545,10 @@ function openDoc(key) {
         const map = {btnGuide: "menu.guide", btnChangelog: "menu.changelog", btnCredits: "menu.credits"};
         el.textContent = L(map[id]);
       });
+      /* 留言板：主菜单按自然周换一句。boardRender 内部有 key 去重，
+       * 反复切主题 / 开关弹窗不会重写 DOM。 */
+      if (typeof boardRender === "function") boardRender();
+      if (typeof stRenderWarn === "function") stRenderWarn();
     }
 
     /* 游戏内也能换主题（顶栏 🎨 按钮） */
@@ -17790,6 +18498,9 @@ function runEffectSpec(spec, S) {
         const el = document.getElementById(id);
         if (el) {el.disabled = popupBusy; el.classList.toggle("busy-lock", popupBusy);}
       });
+      /* 留言板：游戏内按 S.week 换一句。同一个 seed+week 内部直接 return，
+       * 不会给 renderHUD 增加重绘开销（性能红线）。 */
+      if (typeof boardRender === "function") boardRender();
       setTimeout(ensureActionPanel, 0);
     }
 
@@ -17800,8 +18511,9 @@ function runEffectSpec(spec, S) {
         if (d && d.__future) {
           /* v1.5 A 批：来自更新版本的档只读不写。这里绝不能碰
            * d.ach / d.zhongkao 等字段 —— 新版本的结构我们不知道。 */
+          /* 未来版本档：只读不写，给导出备份，不给导入（不许绕过保护） */
           el.innerHTML = `<div class="info"><b>${L("save.slot", i + 1)} · ${d.name || L("save.anon")}</b><br><span style='color:var(--red)'>${L("save.future", d.__future)}</span></div>
-      <div><button class="btn" onclick="delSave(${i})">${L("save.delete")}</button></div>`;
+      <div><button class="btn tiny" onclick="openSlotExport(${i})">📤 导出</button><button class="btn" onclick="delSave(${i})">${L("save.delete")}</button></div>`;
         } else if (d) {
           // 自动存档时记下是哪一周，主菜单能显示"已存到第 N 周"，玩家知道进度被记住了
           const autoTag = (d.auto && d.autoWeek != null) ? ` · <span style='color:var(--green)'>${L("save.auto")} ${L("hud.week", d.autoWeek)}</span>` : "";
@@ -17809,9 +18521,10 @@ function runEffectSpec(spec, S) {
           const migrated = d.migratedFrom ? `<span style='color:var(--dim)'>${L("save.migrated", d.migratedFrom)}</span> · ` : "";
           const achN = Array.isArray(d.ach) ? d.ach.length : 0;
           el.innerHTML = `<div class="info"><b>${L("save.slot", i + 1)} · ${d.name || L("save.anon")}(${genderName(d.gender)})</b> · ${L("grade." + (Math.min(2, Math.floor(d.term / 2)) + 1))} ${L("hud.week", d.week)}${d.over ? ` · <span style='color:var(--red)'>${L("save.over")}</span>` : ""}${autoTag}<br>${suspect}${migrated}${L("save.info", d.zhongkao < 0 ? "—" : d.zhongkao, achN, d.time)}</div>
-      <div><button class="btn green" onclick="resumeGame(${i})">${L("save.resume")}</button><button class="btn" onclick="if(confirm('${L("save.confirmOver")}'))newGameAt(${i})">${L("save.restart")}</button><button class="btn" onclick="delSave(${i})">${L("save.delete")}</button></div>`;
+      <div><button class="btn green" onclick="resumeGame(${i})">${L("save.resume")}</button><button class="btn" onclick="if(confirm('${L("save.confirmOver")}'))newGameAt(${i})">${L("save.restart")}</button><button class="btn" onclick="delSave(${i})">${L("save.delete")}</button><button class="btn tiny" onclick="openSlotExport(${i})">📤 导出</button><button class="btn tiny" onclick="openSlotImport(${i})">📥 导入</button></div>`;
         } else {
-          el.innerHTML = `<div class="info"><b>${L("save.slot", i + 1)}</b> · ${L("save.empty")}</div><div><button class="btn primary" onclick="newGameAt(${i})">${L("save.new")}</button></div>`;
+          /* 空槽也要能导入 —— 换设备 / 清缓存后正是从空槽把存档放回来 */
+          el.innerHTML = `<div class="info"><b>${L("save.slot", i + 1)}</b> · ${L("save.empty")}</div><div><button class="btn primary" onclick="newGameAt(${i})">${L("save.new")}</button><button class="btn tiny" onclick="openSlotImport(${i})">📥 导入</button></div>`;
         }
         box.appendChild(el);
       });
@@ -19073,7 +19786,727 @@ function runEffectSpec(spec, S) {
       say(L("cc.begin", nm), "sys");
       CP = null;
       startWeek();
+      /* v1.5.7：开局提醒存档只在本机（微信里会额外弹窗） */
+      if (typeof stStartNotice === "function") stStartNotice();
     }
+
+</script>
+  <script>
+/* ==== 18c-save-text.js ==== */
+/* ==================================================================
+ * 引擎层 · 文字版存档导入导出 + 微信环境提示（v1.5.7）
+ * ------------------------------------------------------------------
+ * 背景：有玩家反馈存档会消失。微信内置浏览器会在清理缓存 / 换设备 /
+ *       长时间不打开时把 localStorage 一起清掉，而且用户往往没意识到
+ *       自己是在微信里打开的网页。
+ *
+ * 这一层做三件事：
+ *   1. 认出微信，主菜单常驻一条提示；每个新存档开局再提醒一次
+ *   2. 检测「上次明明有档、这次全没了」→ 提示去导入
+ *   3. 文字版存档：可以复制成一段文字，也可以存成 .txt 放本地
+ *
+ * 【容错设计：坏了一部分也照样能导】
+ *   · 每个存档槽、槽里的每个字段，各自独立成一行
+ *   · 每行自带 CRC，改了 / 截断了只丢那一行，别的不受影响
+ *   · 关键字段（姓名 / 周数 / 学期 / 版本）另写一行冗余，
+ *     主行坏了也能靠它把槽救回来
+ *   · 缺的字段交给 loadSaves() 的迁移表与 sanitizeState() 补默认值
+ *   · 口令不对时自动再试默认口令，不会整段作废
+ *
+ * 【加密口径（如实说明）】
+ *   UTF-8 → 流异或混淆 → URL-safe Base64。目的是不让存档变成随手可改的
+ *   明文、复制时不被聊天软件截断，**不是密码学强加密**，别拿来存敏感信息。
+ *   不引任何外部库，file:// 双击也能用。
+ *
+ * 维护等级：引擎层（一般不动）
+ * ================================================================== */
+
+    const ST_MAGIC = "HTZX-SAVE-1";        /* 整份（三槽一起） */
+    const ST_MAGIC_ONE = "HTZX-SAVE-1S";   /* 单槽：v1.6.2 起槽位卡片上的导出 */
+    const ST_HAD_KEY = "htzx_had_save_v1";
+
+    function isWechat() {
+      try {return /MicroMessenger/i.test(navigator.userAgent || "");} catch (e) {return false;}
+    }
+
+    /* ------------------------------------------------------------------
+     * 编码：FNV-1a 校验 + xorshift 流异或 + URL-safe base64
+     * ------------------------------------------------------------------ */
+    function stHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {h ^= str.charCodeAt(i); h = Math.imul(h, 16777619);}
+      return h >>> 0;
+    }
+    function stKey(pass) {return stHash("htzx::" + String(pass || "") + "::2026") || 1;}
+    function stCrypt(bytes, key) {
+      let s = key >>> 0 || 1;
+      const out = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) {
+        s ^= s << 13; s >>>= 0;
+        s ^= s >>> 17;
+        s ^= s << 5;  s >>>= 0;
+        out[i] = bytes[i] ^ (s & 0xff);
+      }
+      return out;
+    }
+    function stB64(bytes) {
+      let s = "";
+      for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+      return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function stUnb64(str) {
+      str = String(str).replace(/-/g, "+").replace(/_/g, "/");
+      while (str.length % 4) str += "=";
+      const s = atob(str), out = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+      return out;
+    }
+    function stEnc(value, key) {
+      const s = JSON.stringify(value);
+      const bytes = new TextEncoder().encode(s);
+      const b = stB64(stCrypt(bytes, key));
+      return stHash(b).toString(16).padStart(8, "0") + "|" + b;
+    }
+    function stDec(crc, b64, key) {
+      if (stHash(b64).toString(16).padStart(8, "0") !== crc) return {ok: false};
+      try {
+        const bytes = stCrypt(stUnb64(b64), key);
+        return {ok: true, value: JSON.parse(new TextDecoder().decode(bytes))};
+      } catch (e) {return {ok: false};}
+    }
+
+    /* ------------------------------------------------------------------
+     * 导出：一行一个字段，关键字段另写一份冗余
+     * ------------------------------------------------------------------ */
+    function stBuildText(pass) {
+      const key = stKey(pass);
+      const saves = (typeof loadSaves === "function") ? loadSaves() : [];
+      const lines = [ST_MAGIC,
+        "# 红塔中学 · 文字版存档（复制全部文字即可备份）",
+        "# 导出时间：" + new Date().toLocaleString(),
+        "# 换设备 / 清了缓存后：把整段文字粘回任意一个「📥 导入」，点一次就行",
+        "# 每行互相独立，少了或改坏几行不影响别的行；换行被聊天软件吃掉、开头那行丢了，整段粘回来照样能读"];
+      let n = 0;
+      saves.forEach((d, i) => {
+        if (!d || typeof d !== "object") return;
+        /* 冗余行：姓名 / 周数 / 学期 / 版本，主行坏了也能救回整槽 */
+        lines.push("M|" + i + "|" + stEnc([d.name, d.week, d.term, d.v], key));
+        Object.keys(d).forEach(k => {
+          if (k === "__sum" || k === "__future" || k === "__suspect") return;
+          if (k.indexOf("|") >= 0) return;
+          let v; try {v = JSON.stringify(d[k]);} catch (e) {return;}
+          if (v === undefined) return;
+          lines.push("F|" + i + "|" + k + "|" + stEnc(d[k], key));
+          n++;
+        });
+      });
+      return {text: lines.join("\n"), slots: saves.filter(Boolean).length, fields: n};
+    }
+
+    /* ==================================================================
+     * v1.6.3 · 切行层：完全不依赖换行
+     * ------------------------------------------------------------------
+     * 真实事故：玩家把导出的文字复制到备忘录 / 微信 / 聊天框，再复制回来时
+     * **所有换行被压成空格**，整段变成一行。旧版要求「第一行严格等于 magic」，
+     * 于是直接判「开头不是 HTZX-SAVE-1S」，一段好好的存档导不回来。
+     *
+     * 现在按「数据行自身的标记」切，而不是按 \n 切：
+     *   · 每行都是 M|槽号|crc|b64 或 F|槽号|key|crc|b64
+     *   · crc 固定 8 位 hex，b64 只含 A-Za-z0-9-_，不含 | 和空白
+     *   · 注释行（# 开头）、空行、BOM、多余空白、
+ 全部自动忽略
+     * 所以换行在 / 不在 / 混着、magic 前后多几个字，都能读。
+     *
+     * magic 只用来分辨「单槽版」和「三槽整份版」，不是导入的硬门槛 ——
+     * 但仍要求它出现在开头一段里，避免把别的文字误当存档。
+     * ================================================================== */
+    function stRows(text) {
+      const raw = String(text || "").replace(/^\uFEFF/, "");
+      /* magic 只要求出现在「第一行数据之前」：转发时前面被加了时间戳 /
+       * 引用符 / 一大段闲话也能认，不会因为是第 N 行就判失败。 */
+      const firstData = raw.search(/[MF]\|\d+\|/);
+      const head = firstData >= 0 ? raw.slice(0, firstData) : raw;
+      /* 注意 1S 要先判：'HTZX-SAVE-1S' 里也含 'HTZX-SAVE-1' */
+      const magic = /HTZX-SAVE-1S/.test(head) ? "one"
+                  : /HTZX-SAVE-1(?!S)/.test(head) ? "all" : "";
+      /* M: 4 段；F: 5 段。可选组吃掉 F 的 key；M 行会自然回溯到不吃。
+       * crc 段故意不卡死「8 位 hex」：被改坏的行也要收进 rows 走一遍 CRC，
+       * 才能如实计进 bad（跳过几行），而不是悄悄消失。 */
+      const re = /[MF]\|\d+\|(?:[^|\s]+\|)?[^|\s]+\|[A-Za-z0-9_-]+/gi;
+      const rows = []; let m;
+      while ((m = re.exec(raw)) !== null) {
+        const p = m[0].split("|");
+        rows.push({kind: p[0], slot: +p[1], rest: p.slice(2).join("|")});
+      }
+      return {magic, rows, len: raw.length};
+    }
+
+    /* ------------------------------------------------------------------
+     * 严格解析（备用）：按 magic 分单槽 / 整份，逐行校验、坏行跳过、
+     * 口令自动回退。v1.6.4 起玩家入口统一走 stSmartImport()（不强制
+     * magic、自动认格式）；这两个留给回归脚本和「必须严格分格式」的场合。
+     * ------------------------------------------------------------------ */
+    function stParseText(text, pass) {
+      const g = stRows(text);
+      if (g.magic === "one")
+        return {ok: false, msg: "这是「单槽版」存档（开头 HTZX-SAVE-1S）。请点下面的「放进槽位 1 / 2 / 3」，或回主菜单用槽位卡片上的「📥 导入」。"};
+      if (g.magic !== "all")
+        return {ok: false, msg: "没找到 HTZX-SAVE-1 开头那行。把导出的整段文字重新复制一遍（第一行也要带上），或直接选 .txt 文件。"};
+      const rows = g.rows;
+      if (!rows.length) return {ok: false, msg: "读到了开头，但没找到任何存档数据行 —— 文字可能被截断了。"};
+
+      /* 先试玩家填的口令，再试默认口令，取通过行数多的那一组 */
+      const tries = [stKey(pass), stKey("")];
+      let best = null;
+      tries.forEach(key => {
+        const out = [{}, {}, {}], meta = [null, null, null];
+        let good = 0, bad = 0;
+        rows.forEach(r => {
+          if (r.slot < 0 || r.slot > 2) {bad++; return;}
+          let crc, b64, k = null;
+          if (r.kind === "M") {const p = r.rest.split("|"); crc = p[0]; b64 = p[1];}
+          else {const p = r.rest.split("|"); if (p.length < 3) {bad++; return;} k = p[0]; crc = p[1]; b64 = p.slice(2).join("|");}
+          const dec = stDec(crc, b64, key);
+          if (!dec.ok) {bad++; return;}
+          good++;
+          if (r.kind === "M") meta[r.slot] = dec.value;
+          else out[r.slot][k] = dec.value;
+        });
+        if (!best || good > best.good) best = {out, meta, good, bad};
+      });
+
+      const saves = [null, null, null];
+      let slots = 0;
+      for (let i = 0; i < 3; i++) {
+        const d = best.out[i], m = best.meta[i];
+        if (!d || (!Object.keys(d).length && !m)) continue;
+        /* 关键字段兜底：主行丢了就靠冗余行，实在没有给个能开局的最小值 */
+        if (typeof d.name !== "string" && m) d.name = String(m[0] || "未命名");
+        if (!isFinite(d.week) && m) d.week = Number(m[1]) || 0;
+        if (!isFinite(d.term) && m) d.term = Number(m[2]) || 0;
+        if (!isFinite(d.v) && m) d.v = Number(m[3]) || 10;
+        if (typeof d.name !== "string") d.name = "未命名";
+        if (!isFinite(d.week)) d.week = 0;
+        if (!isFinite(d.term)) d.term = 0;
+        if (!isFinite(d.v)) d.v = 10;
+        d.week = Math.max(0, d.week); d.term = Math.max(0, d.term);
+        delete d.__sum;          /* 让 loadSaves() 重算，不认旧校验 */
+        saves[i] = d; slots++;
+      }
+      return {ok: slots > 0, slots, good: best.good, bad: best.bad, saves};
+    }
+
+    /* 整份面板入口：自动认单槽 / 整份两种文字，只写文字里真正有的槽，
+     * 不把没出现在备份里的槽清成 null（旧版会，玩家后开的新档会被抹掉）。 */
+    function stImportText(text, pass) {
+      const r = stSmartImport(text, pass, null, {});
+      if (!r.ok) return r;
+      return Object.assign({}, r, {saves: (typeof loadSaves === "function") ? loadSaves() : null});
+    }
+
+    /* ==================================================================
+     * v1.6.2 · 按槽位单独导入 / 导出
+     * ------------------------------------------------------------------
+     * 维护者口径：「每个存档槽位都可以单独导入，导入存档是在槽位里导入导出的」。
+     * 所以入口从「主菜单一个整份面板」改成**每个槽位卡片上两个按钮**，
+     * 导出的文字只包含那一个槽，导入也只写回那一个槽，别的槽纹丝不动。
+     *
+     * 整份版（ST_MAGIC）继续保留在「📤 整份备份」里，旧备份不会作废。
+     *
+     * 单槽文字里所有行统一写 slot=0，导入时整体重映射到目标槽 ——
+     * 这样从 1 号槽导出的文字，粘到 3 号槽也能用，不挑编号。
+     * 容错口径照旧：逐行 CRC + 关键字段冗余行 + 口令自动回退。
+     * ================================================================== */
+    function stEsc(x) {
+      return String(x == null ? "" : x).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function stBuildSlotText(slot, pass) {
+      const key = stKey(pass);
+      const saves = (typeof loadSaves === "function") ? loadSaves() : [];
+      const d = saves[slot];
+      if (!d || typeof d !== "object") return {ok: false, msg: "这个槽位还是空的，没有可导出的存档。"};
+      const lines = [ST_MAGIC_ONE,
+        "# 红塔中学 · 槽位 " + (slot + 1) + " 的存档（单槽版）",
+        "# 姓名：" + String(d.name || "未命名") + " · 第 " + (isFinite(d.week) ? d.week : 0) + " 周",
+        "# 导出时间：" + new Date().toLocaleString(),
+        "# 粘回任意一个「📥 导入」，点一次就导入；每行独立，少几行或改坏几行也能导回能读出的部分",
+        "# 复制时换行被吃掉、变成一整段，或开头那行丢了，整段粘回去照样能读"];
+      let n = 0;
+      lines.push("M|0|" + stEnc([d.name, d.week, d.term, d.v], key));
+      Object.keys(d).forEach(k => {
+        if (k === "__sum" || k === "__future" || k === "__suspect") return;
+        if (k.indexOf("|") >= 0) return;
+        let v; try {v = JSON.stringify(d[k]);} catch (e) {return;}
+        if (v === undefined) return;
+        lines.push("F|0|" + k + "|" + stEnc(d[k], key));
+        n++;
+      });
+      return {ok: true, text: lines.join("\n"), fields: n,
+        name: String(d.name || "未命名"), week: isFinite(d.week) ? d.week : 0};
+    }
+
+    /* 严格单槽解析（备用）：只认单槽版，整份给明确指引。
+     * v1.6.3 起切行走 stRows()，换行丢了 / 注释混一起都照读。
+     * 玩家入口已改走 stSmartImport()，见下方 v1.6.4 段。 */
+    function stParseSlotText(text, pass) {
+      const g = stRows(text);
+      if (g.magic === "all")
+        return {ok: false, msg: "这是一份「三槽整份备份」。请到主菜单「📤 整份备份」里导入；或在原来的槽位上重新点「📤 导出」拿单槽版。"};
+      if (g.magic !== "one")
+        return {ok: false, msg: "没找到 HTZX-SAVE-1S 开头那行。把导出的整段文字重新复制一遍（第一行也要带上），或直接选 .txt 文件。"};
+      /* 忽略行里的槽号，统一重映射到目标槽 */
+      const rows = g.rows;
+      if (!rows.length) return {ok: false, msg: "读到了开头，但没找到任何存档数据行 —— 文字可能被截断了。"};
+
+      const tries = [stKey(pass), stKey("")];
+      let best = null;
+      tries.forEach(key => {
+        const out = {}; let meta = null, good = 0, bad = 0;
+        rows.forEach(r => {
+          let crc, b64, k = null;
+          if (r.kind === "M") {const p = r.rest.split("|"); crc = p[0]; b64 = p[1];}
+          else {const p = r.rest.split("|"); if (p.length < 3) {bad++; return;} k = p[0]; crc = p[1]; b64 = p.slice(2).join("|");}
+          const dec = stDec(crc, b64, key);
+          if (!dec.ok) {bad++; return;}
+          good++;
+          if (r.kind === "M") meta = dec.value; else out[k] = dec.value;
+        });
+        if (!best || good > best.good) best = {out, meta, good, bad};
+      });
+      const d = best.out, m = best.meta;
+      if (!best.good) return {ok: false, msg: "一行都没读出来 —— 口令不对，或文字被改坏了。"};
+      if (typeof d.name !== "string" && m) d.name = String(m[0] || "未命名");
+      if (!isFinite(d.week) && m) d.week = Number(m[1]) || 0;
+      if (!isFinite(d.term) && m) d.term = Number(m[2]) || 0;
+      if (!isFinite(d.v) && m) d.v = Number(m[3]) || 10;
+      if (typeof d.name !== "string") d.name = "未命名";
+      if (!isFinite(d.week)) d.week = 0;
+      if (!isFinite(d.term)) d.term = 0;
+      if (!isFinite(d.v)) d.v = 10;
+      d.week = Math.max(0, d.week); d.term = Math.max(0, d.term);
+      delete d.__sum;                 /* 让 loadSaves() 重算校验和 */
+      return {ok: true, save: d, good: best.good, bad: best.bad,
+        name: d.name, week: d.week};
+    }
+
+    /* ==================================================================
+     * v1.6.4 · 智能导入：一次点击，粘哪儿都能进
+     * ------------------------------------------------------------------
+     * 上一版的毛病（玩家原话「导入不了 HTZX-SAVE-1S」）：
+     *   · 覆盖已有档要「同一个按钮点两次」，第一次只出一行红字，
+     *     玩家以为没反应 / 坏了
+     *   · 单槽文字粘进「整份备份」面板被「整份导入」直接拒绝，
+     *     得自己去认下面三个小按钮
+     *   · 整份导入会 writeSaves(三槽数组)，把备份里没有的槽清成 null
+     *
+     * 现在统一走 stSmartImport()：
+     *   · 不强制 magic 那一行 —— 转发时把开头弄丢了，只要有数据行就读
+     *   · 单槽 / 整份按「文字里实际有几个槽有数据」判断，不看按钮名
+     *   · 只写涉及的槽，其余原样保留
+     *   · 一次点击完成，成功弹一个看得见的结果窗
+     *   · 未来版本只读档仍然拦住
+     * ================================================================== */
+    function stFixSlot(d, m) {
+      if (typeof d.name !== "string" && m) d.name = String(m[0] || "未命名");
+      if (!isFinite(d.week) && m) d.week = Number(m[1]) || 0;
+      if (!isFinite(d.term) && m) d.term = Number(m[2]) || 0;
+      if (!isFinite(d.v) && m) d.v = Number(m[3]) || 10;
+      if (typeof d.name !== "string") d.name = "未命名";
+      if (!isFinite(d.week)) d.week = 0;
+      if (!isFinite(d.term)) d.term = 0;
+      if (!isFinite(d.v)) d.v = 10;
+      d.week = Math.max(0, d.week); d.term = Math.max(0, d.term);
+      delete d.__sum;               /* 让 loadSaves() 重算校验和 */
+      return d;
+    }
+
+    function stSmartImport(text, pass, preferSlot, opts) {
+      opts = opts || {};
+      if (typeof loadSaves !== "function" || typeof writeSaves !== "function")
+        return {ok: false, msg: "存档模块没加载。"};
+      const g = stRows(text);
+      if (!g.rows.length)
+        return {ok: false, msg: "没读到任何存档数据行。请把导出的整段文字重新复制一遍（换行丢了、开头那行丢了都没关系），或直接选 .txt 文件。"};
+
+      /* 口令先试玩家填的，再试默认，取通过行数多的一组 */
+      const tries = [stKey(pass), stKey("")];
+      let best = null;
+      tries.forEach(key => {
+        const out = [{}, {}, {}], meta = [null, null, null];
+        let good = 0, bad = 0;
+        g.rows.forEach(r => {
+          if (r.slot < 0 || r.slot > 2) {bad++; return;}
+          let crc, b64, k = null;
+          if (r.kind === "M") {const q = r.rest.split("|"); crc = q[0]; b64 = q[1];}
+          else {const q = r.rest.split("|"); if (q.length < 3) {bad++; return;} k = q[0]; crc = q[1]; b64 = q.slice(2).join("|");}
+          const dec = stDec(crc, b64, key);
+          if (!dec.ok) {bad++; return;}
+          good++;
+          if (r.kind === "M") meta[r.slot] = dec.value;
+          else out[r.slot][k] = dec.value;
+        });
+        if (!best || good > best.good) best = {out, meta, good, bad};
+      });
+      if (!best.good)
+        return {ok: false, msg: "一行都没读出来 —— 口令不对，或文字被改坏了。把口令框留空再试一次。"};
+
+      const parsed = [];
+      for (let i = 0; i < 3; i++) {
+        const d = best.out[i], m = best.meta[i];
+        if (!Object.keys(d).length && !m) continue;
+        parsed.push({slot: i, save: stFixSlot(d, m)});
+      }
+      if (!parsed.length)
+        return {ok: false, msg: "读到了数据行，但拼不出完整存档。试试用 .txt 文件导入。"};
+
+      const a = loadSaves();
+      const common = {ok: true, good: best.good, bad: best.bad, magic: g.magic};
+
+      /* —— 单槽：magic=one，或整份里其实只有 1 个槽有数据 —— */
+      if (g.magic === "one" || parsed.length === 1) {
+        let target;
+        if (typeof preferSlot === "number" && preferSlot >= 0 && preferSlot <= 2) target = preferSlot;
+        else if (g.magic === "all") target = parsed[0].slot;      /* 尊重整份里的原槽号 */
+        else {target = a.findIndex(x => !x); if (target < 0) target = 0;}  /* 单槽文字粘整份面板 → 放空槽 */
+        if (a[target] && a[target].__future)
+          return {ok: false, msg: "槽位 " + (target + 1) + " 是更新版本留下的存档，只能删除或导出，不能覆盖导入。"};
+        const replaced = a[target] ? String(a[target].name || "未命名") + " · 第 " + (isFinite(a[target].week) ? a[target].week : 0) + " 周" : null;
+        a[target] = parsed[0].save;
+        if (!writeSaves(a)) return {ok: false, msg: "浏览器不让写入（无痕模式 / 空间满）。"};
+        try {localStorage.setItem(ST_HAD_KEY, "1");} catch (e) {}
+        if (typeof renderSlots === "function") renderSlots();
+        return Object.assign(common, {mode: "one", slots: 1, target, replaced,
+          save: parsed[0].save, name: parsed[0].save.name, week: parsed[0].save.week});
+      }
+
+      /* —— 多槽整份 —— */
+      if (opts.singleOnly)
+        return {ok: false, msg: "这份文字里有 " + parsed.length + " 个存档。请到主菜单「📤 整份备份」里一次导入；或只复制某一个槽位「📤 导出」出来的单槽文字。"};
+      const targets = [];
+      parsed.forEach(o => {
+        if (a[o.slot] && a[o.slot].__future) return;    /* 未来档只读，跳过 */
+        a[o.slot] = o.save; targets.push(o.slot);
+      });
+      if (!targets.length)
+        return {ok: false, msg: "这几个槽都是更新版本留下的只读存档，没法覆盖。"};
+      if (!writeSaves(a)) return {ok: false, msg: "浏览器不让写入（无痕模式 / 空间满）。"};
+      try {localStorage.setItem(ST_HAD_KEY, "1");} catch (e) {}
+      if (typeof renderSlots === "function") renderSlots();
+      return Object.assign(common, {mode: "all", slots: targets.length, targets,
+        name: (parsed[0].save || {}).name || "未命名", week: (parsed[0].save || {}).week || 0, target: targets[0]});
+    }
+
+    /* 成功必须看得见：以前只闪一个 toast，玩家还以为没导进去。
+     * 直接把当前弹窗换成结果窗，一个「知道了」关掉。 */
+    function stShowResult(r) {
+      if (typeof showModal !== "function") return;
+      const where = r.mode === "all"
+        ? "槽位 " + r.targets.map(i => i + 1).join("、")
+        : "槽位 " + (r.target + 1);
+      const cover = (r.mode === "one" && r.replaced)
+        ? '<br><span style="color:var(--red)">原来的「' + stEsc(r.replaced) + '」已被覆盖，不能撤销。</span>'
+        : '';
+      const rest = r.mode === "all"
+        ? '<br>没出现在这份备份里的槽位保持原样，没被清空。'
+        : '<br>别的槽没动。';
+      const body = '<div class="st-panel"><div class="st-warn" style="font-size:.95rem">' +
+        '<b>✅ 导入成功</b><br><br>放进：' + where +
+        (r.mode === "one" ? '<br>存档：<b>' + stEsc(r.name) + ' · 第 ' + r.week + ' 周</b>' : '') +
+        cover + rest +
+        '<br><br>读出 ' + r.good + ' 行' + (r.bad ? '，跳过 ' + r.bad + ' 行坏内容（缺的字段游戏会自动补默认值）' : '，一行没坏') + '。' +
+        '<br><br><span style="color:var(--dim);font-size:.82rem">回主菜单就能看到槽位卡片已经变了，点「继续」接着玩。</span></div></div>';
+      showModal("📥 导入成功", body,
+        [{t: "知道了", fn: () => {}}], null, false, false,
+        {kind: "free", badge: "📥 存档", feedback: false});
+    }
+
+    /* ★ 槽位入口：只写一个槽，别的槽原样保留；整份多槽文字给明确指引 */
+    function stImportSlotText(text, pass, slot) {
+      if (!(slot >= 0 && slot <= 2)) return {ok: false, msg: "槽位编号不对。"};
+      return stSmartImport(text, pass, slot, {singleOnly: true});
+    }
+
+    /* ------------------------------------------------------------------
+     * 微信 / 存档丢失提示
+     * ------------------------------------------------------------------ */
+    function stWarnHtml() {
+      return "⚠️ 你正在<b>微信里</b>打开这个页面。微信清理缓存时，存档会一起不见。" +
+        "点右上角「···」→「在浏览器打开」会更稳；另外记得点存档槽位上的「📤 导出」把文字版" +
+        "复制进备忘录，或存成 .txt 放到本地。";
+    }
+    function stNormalWarnHtml() {
+      return "存档只存在这台设备的这个浏览器里。清浏览器数据、换设备、或用无痕模式打开，" +
+        "都可能让它不见。建议偶尔点对应槽位的「📤 导出」留一份文字版。";
+    }
+
+    function stRenderWarn() {
+      const el = document.getElementById("wechatWarn");
+      if (!el) return;
+      if (isWechat()) {el.innerHTML = stWarnHtml(); el.classList.remove("hidden");}
+      else el.classList.add("hidden");
+    }
+
+    /* 想让每台设备每次开局都弹窗，把下面改成 true。
+     * 默认 false：非微信环境用「日志 + toast」提醒，不打断刚开局的流程；
+     * 微信里无论开关如何都弹窗（那是数据最容易丢的场景）。 */
+    const ST_NOTICE_POPUP = false;
+
+    /* 每个新存档开局时提醒一次。
+     * 弹窗会等当前弹窗先关掉，免得盖掉开学固定事件。 */
+    function stStartNotice() {
+      const wx = isWechat();
+      const text = wx
+        ? '⚠️ 正在微信里打开：微信清缓存会把存档一起清掉。点右上角「···」→「在浏览器打开」，并去主菜单对应槽位点「📤 导出」留一份文字版。'
+        : '💾 存档只在这台设备的浏览器里。清缓存 / 换设备前，去主菜单对应槽位点「📤 导出」留一份文字版。';
+      /* 日志常驻 + toast 即时，不打断流程 */
+      if (typeof say === "function") say(text, wx ? "bad" : "sys");
+      if (typeof toast === "function") toast("💾 记得导出存档（主菜单 → 槽位上的「📤 导出」）");
+      if (!wx && !ST_NOTICE_POPUP) return;
+      if (typeof showModal !== "function") return;
+      const body = '<div style="line-height:1.75;font-size:.9rem">' +
+        (wx ? stWarnHtml() + '<br><br>这一局已经开始，随时可以回主菜单，在这个存档的槽位上点「📤 导出」。'
+            : '新的一局开始了。' + stNormalWarnHtml()) +
+        '<br><br><span style="color:var(--dim);font-size:.8rem">每次大版本更新前，导出一份最省心。</span></div>';
+      const go = () => showModal(wx ? "⚠️ 先说一句存档的事" : "💾 存档提醒", body,
+        [{t: "知道了", fn: () => {}}], null, false, false,
+        {kind: "free", badge: "💾 存档提醒", feedback: false});
+      const wait = n => {
+        const mask = document.getElementById("modalMask");
+        if (mask && !mask.classList.contains("hidden") && n > 0) {setTimeout(() => wait(n - 1), 250); return;}
+        go();
+      };
+      setTimeout(() => wait(40), 350);   // 最多等 10 秒，不无限等
+    }
+
+    /* 上次有档、这次全空 → 大概率被浏览器/微信清了 */
+    function stCheckLost() {
+      try {
+        const had = localStorage.getItem(ST_HAD_KEY) === "1";
+        const any = (typeof loadSaves === "function") && loadSaves().some(Boolean);
+        if (had && !any && typeof showModal === "function") {
+          showModal("存档不见了？", '<div style="line-height:1.75;font-size:.9rem">' +
+            '这台设备上一次还记着存档，这次打开却是空的 —— 多半是浏览器或微信清了缓存。' +
+            '<br><br>如果你导出过文字版，去对应槽位点「📥 导入」粘回来就能接着玩；' +
+            '导过三槽整份的话，也可以点下面的按钮整份恢复。没导出过也别急，这局重新开始，记得顺手存一份。</div>',
+            [{t: "打开整份备份面板", fn: () => {if (typeof openSaveText === "function") openSaveText();}},
+             {t: "知道了", fn: () => {}}], null, false, false,
+            {kind: "free", badge: "💾 存档", feedback: false});
+        }
+      } catch (e) {}
+    }
+    /* 有档时打个标记，供下次检测 */
+    function stMarkHad() {
+      try {if (loadSaves().some(Boolean)) localStorage.setItem(ST_HAD_KEY, "1");} catch (e) {}
+    }
+
+    /* ------------------------------------------------------------------
+     * 面板：复制 / 存 .txt / 粘贴 / 选文件 / 导入
+     * ------------------------------------------------------------------ */
+    function stPanelHtml() {
+      const wx = isWechat();
+      return '<div class="st-panel">' +
+        '<div class="st-warn">' + (wx ? stWarnHtml() : stNormalWarnHtml()) + '</div>' +
+        '<div class="st-row"><button class="btn" onclick="stDoExport()">📋 生成文字存档</button>' +
+        '<button class="btn" onclick="stDoCopy()">📄 复制全部</button>' +
+        '<button class="btn" onclick="stDoDownload()">💾 存成 .txt</button></div>' +
+        '<div class="st-row"><label class="btn" style="cursor:pointer">📂 选 .txt 文件<input type="file" id="stFile" accept=".txt,text/plain" style="display:none"></label>' +
+        '<button class="btn primary" onclick="stDoImport()">📥 一键导入（自动认格式）</button></div>' +
+        '<div class="st-row"><span class="st-pass" style="flex:0 0 auto;white-space:nowrap">想指定槽位：</span>' +
+        '<button class="btn tiny" data-st-import onclick="stWholeImportSlot(0,this)">槽位 1</button>' +
+        '<button class="btn tiny" data-st-import onclick="stWholeImportSlot(1,this)">槽位 2</button>' +
+        '<button class="btn tiny" data-st-import onclick="stWholeImportSlot(2,this)">槽位 3</button></div>' +
+        '<div class="st-row st-pass">口令（可选，留空用默认）<input type="text" id="stPass" placeholder="两边填一样就行" autocomplete="off"></div>' +
+        '<textarea id="stText" spellcheck="false" placeholder="点「生成文字存档」会出现在这里；也可以把以前复制的文字粘进来（换行丢了、开头那行丢了都没关系）。"></textarea>' +
+        '<div id="stMsg" class="st-msg">粘进来点一下「一键导入」就行，单槽版 / 三槽整份版都认。少几行、改坏几行、换行被吃掉都能导回能读出的部分。文字是混淆过的，不是明文存档，但别当作密码学加密。</div>' +
+        '<div class="audio-note">一键导入会自动放进空槽、只写备份里有的槽，别的槽不动；想指定某个槽就点上面「槽位 1 / 2 / 3」。<br>也可以关掉这里，直接用槽位卡片上的「📤 导出」「📥 导入」。</div>' +
+        '</div>';
+    }
+
+    /* v1.6.4：覆盖不再要「点两次」或原生 confirm。
+     * 弹窗顶部已经把「会覆盖谁」写成红条，按钮一次点下去就导完，
+     * 紧接着弹一个看得见的结果窗。玩家不会再以为点了没反应。 */
+
+    function stMsg(t, bad) {
+      const el = document.getElementById("stMsg");
+      if (el) {el.textContent = t; el.style.color = bad ? "var(--red)" : "var(--green)";}
+    }
+    function stPass() {
+      const el = document.getElementById("stPass");
+      return el ? el.value : "";
+    }
+    function stDoExport() {
+      const r = stBuildText(stPass());
+      const ta = document.getElementById("stText");
+      if (ta) ta.value = r.text;
+      stMsg("已生成：" + r.slots + " 个存档 / " + r.fields + " 行字段。复制全部，或存成 .txt。");
+      stMarkHad();
+    }
+    function stDoCopy() {
+      const ta = document.getElementById("stText");
+      if (!ta || !ta.value) {stMsg("先点「生成文字存档」。", true); return;}
+      ta.focus(); ta.select();
+      let ok = false;
+      try {ok = document.execCommand("copy");} catch (e) {}
+      if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(() => stMsg("已复制到剪贴板。")).catch(() => stMsg("复制没成功，手动全选复制框里的文字。", true));
+      } else stMsg(ok ? "已复制到剪贴板。" : "复制没成功，手动全选复制框里的文字。", !ok);
+    }
+    function stDoDownload() {
+      const ta = document.getElementById("stText");
+      if (!ta || !ta.value) {stMsg("先点「生成文字存档」。", true); return;}
+      try {
+        const blob = new Blob([ta.value], {type: "text/plain;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const d = new Date(), pad = x => String(x).padStart(2, "0");
+        a.href = url;
+        a.download = "红塔中学存档_" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + ".txt";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => {try {URL.revokeObjectURL(url);} catch (e) {}}, 1000);
+        stMsg("已存成 .txt，放到网盘 / 备忘录 / 发给自己都行。");
+      } catch (e) {stMsg("这个浏览器不让下载，改用「复制全部」。", true);}
+    }
+    function stDoImport() {
+      const ta = document.getElementById("stText");
+      if (!ta || !ta.value.trim()) {stMsg("把导出的文字粘进框里再点导入。", true); return;}
+      const r = stImportText(ta.value, stPass());
+      if (!r.ok) {stMsg("没能导入：" + r.msg, true); return;}
+      stShowResult(r);
+    }
+
+    /* 单槽文字粘在整份面板里时，让玩家明确选一个槽 —— 不猜槽、不覆盖别的槽 */
+    function stWholeImportSlot(i, btn) {
+      const ta = document.getElementById("stText");
+      if (!ta || !ta.value.trim()) {stMsg("先把导出的文字粘进框里（或选 .txt 文件）。", true); return;}
+      const r = stImportSlotText(ta.value, stPass(), i);
+      if (!r.ok) {stMsg("没能导入：" + r.msg, true); return;}
+      stShowResult(r);
+    }
+
+    function openSaveText() {
+      if (typeof showModal === "function") {
+        showModal("📤 整份备份 · 三槽一起", stPanelHtml(),
+          [{t: "关闭", fn: () => {}}], null, false, false,
+          {kind: "free", badge: "📤 整份备份", feedback: false});
+        const f = document.getElementById("stFile");
+        if (f) f.onchange = e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const rd = new FileReader();
+          rd.onload = () => {
+            const ta = document.getElementById("stText");
+            if (ta) ta.value = String(rd.result || "");
+            stMsg("已读入 " + stEsc(file.name) + "。点「一键导入」就行，想指定槽位点上面「槽位 1 / 2 / 3」。");
+          };
+          rd.onerror = () => stMsg("文件读不出来，试试直接复制粘贴。", true);
+          rd.readAsText(file, "utf-8");
+        };
+      }
+    }
+
+    /* ==================================================================
+     * v1.6.2 · 槽位卡片上的「📤 导出」「📥 导入」
+     * 两个弹窗都只管一个槽，id 沿用 stText / stMsg / stPass / stFile，
+     * 所以复制、口令、选文件、提示都能复用上面的函数。
+     * 同时只会开一个弹窗，不会串。
+     * ================================================================== */
+    function openSlotExport(i) {
+      if (typeof showModal !== "function") return;
+      const r = stBuildSlotText(i, "");
+      if (!r.ok) {
+        showModal("📤 槽位 " + (i + 1) + " · 导出", '<div class="st-panel"><div class="st-msg" style="color:var(--red)">' + stEsc(r.msg) + '</div></div>',
+          [{t: "关闭", fn: () => {}}], null, false, false,
+          {kind: "free", badge: "📤 单槽导出", feedback: false});
+        return;
+      }
+      const body = '<div class="st-panel">' +
+        '<div class="st-warn">下面是 <b>槽位 ' + (i + 1) + ' · ' + stEsc(r.name) + '（第 ' + r.week + ' 周）</b> 的存档，只含这一个槽。复制全部，或存成 .txt 放好。</div>' +
+        '<div class="st-row"><button class="btn" onclick="stDoCopy()">📄 复制全部</button>' +
+        '<button class="btn" onclick="stSlotDownload(' + i + ')">💾 存成 .txt</button></div>' +
+        '<textarea id="stText" spellcheck="false" readonly></textarea>' +
+        '<div id="stMsg" class="st-msg">导出的文字经过混淆，不是明文，但也别当密码学加密用。粘回任意槽位的「📥 导入」都行，不挑编号。</div>' +
+        '</div>';
+      showModal("📤 槽位 " + (i + 1) + " · 导出", body,
+        [{t: "关闭", fn: () => {}}], null, false, false,
+        {kind: "free", badge: "📤 单槽导出", feedback: false});
+      const ta = document.getElementById("stText");
+      if (ta) ta.value = r.text;
+      stMsg("已生成 " + r.fields + " 行字段。复制全部，或存成 .txt。");
+    }
+
+    function stSlotDownload(i) {
+      const ta = document.getElementById("stText");
+      if (!ta || !ta.value) {stMsg("先点「生成文字存档」。", true); return;}
+      try {
+        const a0 = (typeof loadSaves === "function") ? loadSaves()[i] : null;
+        const nm = (a0 && a0.name) ? String(a0.name).replace(/[\\/:*?"<>|]/g, "_") : "未命名";
+        const blob = new Blob([ta.value], {type: "text/plain;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const d = new Date(), pad = x => String(x).padStart(2, "0");
+        a.href = url;
+        a.download = "红塔中学存档_槽位" + (i + 1) + "_" + nm + "_" +
+          d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + ".txt";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => {try {URL.revokeObjectURL(url);} catch (e) {}}, 1000);
+        stMsg("已存成 .txt，发给自己或放网盘都行。");
+      } catch (e) {stMsg("这个浏览器不让下载，改用「复制全部」。", true);}
+    }
+
+    function openSlotImport(i) {
+      if (typeof showModal !== "function") return;
+      const a = (typeof loadSaves === "function") ? loadSaves() : [];
+      const cur = a[i];
+      const curTxt = cur
+        ? '<b style="color:var(--red)">槽位 ' + (i + 1) + ' 现在有「' + stEsc(cur.name || "未命名") + ' · 第 ' + (isFinite(cur.week) ? cur.week : 0) + ' 周」，导入会覆盖它，不能撤销。</b><br><span style="color:var(--dim);font-size:.82rem">不想覆盖就点关闭，去空槽的「📥 导入」。</span>'
+        : '<b>槽位 ' + (i + 1) + ' 现在是空的</b>，导入后会占住这个槽。别的槽不会动。';
+      const body = '<div class="st-panel">' +
+        '<div class="st-warn">' + curTxt + ' 只写回这一个槽。</div>' +
+        '<div class="st-row"><label class="btn" style="cursor:pointer">📂 选 .txt 文件<input type="file" id="stFile" accept=".txt,text/plain" style="display:none"></label>' +
+        '<button class="btn primary" data-st-import onclick="stSlotDoImport(' + i + ',this)">📥 导入到槽位 ' + (i + 1) + '</button></div>' +
+        '<div class="st-row st-pass">口令（可选，导出时填过就填一样的）<input type="text" id="stPass" placeholder="留空用默认" autocomplete="off"></div>' +
+        '<textarea id="stText" spellcheck="false" placeholder="把槽位导出的那段文字粘进来；也可以点上面选 .txt 文件。"></textarea>' +
+        '<div id="stMsg" class="st-msg">粘进来点一次「导入到槽位 ' + (i + 1) + '」就行，导完会弹结果窗。少几行、改坏几行、换行被吃掉、开头那行丢了，都能导回能读出的部分。</div>' +
+        '</div>';
+      showModal("📥 槽位 " + (i + 1) + " · 导入", body,
+        [{t: "关闭", fn: () => {}}], null, false, false,
+        {kind: "free", badge: "📥 单槽导入", feedback: false});
+      const f = document.getElementById("stFile");
+      if (f) f.onchange = e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          const ta = document.getElementById("stText");
+          if (ta) ta.value = String(rd.result || "");
+          stMsg("已读入 " + stEsc(file.name) + "，点「导入到槽位 " + (i + 1) + "」写回存档。");
+        };
+        rd.onerror = () => stMsg("文件读不出来，试试直接复制粘贴。", true);
+        rd.readAsText(file, "utf-8");
+      };
+    }
+
+    function stSlotDoImport(i, btn) {
+      const ta = document.getElementById("stText");
+      if (!ta || !ta.value.trim()) {stMsg("先把导出的文字粘进框里，或选一个 .txt 文件。", true); return;}
+      const r = stImportSlotText(ta.value, stPass(), i);
+      if (!r.ok) {stMsg("没能导入：" + r.msg, true); return;}
+      stShowResult(r);
+    }
+
+    /* 启动：主菜单提示条 + 存档丢失检测 */
+    (function stBoot() {
+      if (typeof document === "undefined") return;
+      const run = () => {
+        stRenderWarn();
+        stMarkHad();
+        stCheckLost();
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+      else run();
+    })();
 
 </script>
   <!-- 启动入口 -->
@@ -19409,275 +20842,784 @@ function runEffectSpec(spec, S) {
     }
 
 </script>
+  <!-- 曲库清单要在播放器之前加载：改完 21b 刷新即生效 -->
+  <script>
+/* ==== 21b-audio-tracks.js ==== */
+/* ==================================================================
+ * 内容层 · 背景音乐曲库清单（改完刷新即生效）
+ * ------------------------------------------------------------------
+ *
+ * ★★ 给维护者：要加 / 删 / 改曲子，只改下面 AUDIO_LIBRARY 数组 ★★
+ *
+ *   1. 把音频文件放进 assets/music/（文件名建议纯英文，别带空格和中文）
+ *   2. 在下面加一行，保存
+ *   3. 刷新网页 —— 新曲子立刻出现在「📀 曲库」并自动进默认歌单
+ *      **不用跑任何命令**；git commit + push 回 GitHub 后别人打开也有
+ *
+ * 【为什么是 .js 而不是 .md / .json】
+ *   双击 index.html（file://）时浏览器不允许页面 fetch 旁边的 md/json，
+ *   只有 <script src> 加载的 .js 能直接读。这里改的是「原码」，不是生成物。
+ *   音频文件本身用 <audio src="assets/music/xxx"> 读同目录，file:// 下可播。
+ *
+ * 【当前曲库 · 2026-11-29】
+ *   来自 github.com/xiayifu2011/tmp-rubbish 的 music/ 目录，共 **21 首 m4a
+ *   (AAC-LC / 44.1~48kHz / 立体声)**。原名含中文、空格、全角标点，
+ *   已统一重命名成 t01~t21.m4a（ASCII 安全名），**原曲名保留在 n 字段**。
+ *   ★ 这么做的原因：中文/空格路径在 file:// 下容易加载失败，zip 也会带中文名。
+ *
+ * 【多格式兼容】
+ *   · 每行可写 alt: "mp3/xxx.mp3" —— 浏览器不支持主格式时自动回退
+ *     （t01 带了一个 64k mp3 样例，可实测回退机制）
+ *   · 想给全部 21 首都生成 mp3 回退：跑 tools/make-audio-fallback.sh，
+ *     脚本会转码并自动把 alt 补进本文件；不想多占体积可以只留 m4a
+ *   · 玩家本地导入支持 mp3 / ogg / wav / m4a / aac / flac / opus / webm / mp4，
+ *     按 MIME 和扩展名双重判断，放不了会点名哪一首、建议转什么格式
+ *   · 音乐面板底部有「格式自检」，显示当前浏览器能放哪些
+ *
+ * 【每行怎么写】
+ *   {file: "t22.m4a", n: "曲名", by: "出处 / 署名"},
+ *   {file: "x.m4a", alt: "mp3/x.mp3", n: "曲名", by: "出处"},
+ *
+ *   file 必填，assets/music/ 里的文件名；alt 可选，备用格式文件
+ *   n    必填，面板显示名；by 可选，出处或署名
+ *   url  可选，直接写完整链接时用它（外链离线放不了，默认别用）
+ *
+ *   每行末尾都加英文逗号 ,（最后一行也加），句子里别用英文双引号。
+ *
+ * 【玩家侧】曲库 + 本地导入 + 内置备用任意组合成歌单，上下移 / 拖拽排序、
+ *   顺序循环 / 单曲循环 / 随机、可拖动的听歌进度条、音量；都记在本机。
+ *
+ * 维护等级：内容层（这个数组随便改）/ 播放器逻辑在 js/21-audio.js
+ * ================================================================== */
+
+    const AUDIO_LIBRARY = [
+      {
+      alt: "mp3/t01.mp3",
+        file: "t01.m4a",
+        n: "General_Release_exported_0",
+        by: "曲库 · 2:10"
+      },
+      {
+        file: "t02.m4a",
+        n: "Maybe so, Maybe not（塞翁失马）",
+        by: "曲库 · 2:31"
+      },
+      {
+        file: "t03.m4a",
+        n: "Night cruising",
+        by: "曲库 · 2:12"
+      },
+      {
+        file: "t04.m4a",
+        n: "Take me hand",
+        by: "曲库 · 4:20"
+      },
+      {
+        file: "t05.m4a",
+        n: "Wellerman",
+        by: "曲库 · 1:54"
+      },
+      {
+        file: "t06.m4a",
+        n: "Where are you now",
+        by: "曲库 · 3:28"
+      },
+      {
+        file: "t07.m4a",
+        n: "heart of gold",
+        by: "曲库 · 3:01"
+      },
+      {
+        file: "t08.m4a",
+        n: "lightning moment",
+        by: "曲库 · 3:00"
+      },
+      {
+        file: "t09.m4a",
+        n: "maybe",
+        by: "曲库 · 2:46"
+      },
+      {
+        file: "t10.m4a",
+        n: "【终章】不尽的漂泊的诗",
+        by: "曲库 · 4:46"
+      },
+      {
+        file: "t11.m4a",
+        n: "再会了，我的朋友",
+        by: "曲库 · 2:13"
+      },
+      {
+        file: "t12.m4a",
+        n: "反乌托邦",
+        by: "曲库 · 2:32"
+      },
+      {
+        file: "t13.m4a",
+        n: "幻昼",
+        by: "曲库 · 4:10"
+      },
+      {
+        file: "t14.m4a",
+        n: "感官过载",
+        by: "曲库 · 1:56"
+      },
+      {
+        file: "t15.m4a",
+        n: "时梦旧梦",
+        by: "曲库 · 3:12"
+      },
+      {
+        file: "t16.m4a",
+        n: "晴天",
+        by: "曲库 · 4:29"
+      },
+      {
+        file: "t17.m4a",
+        n: "海阔天空",
+        by: "曲库 · 5:19"
+      },
+      {
+        file: "t18.m4a",
+        n: "潮汐",
+        by: "曲库 · 2:48"
+      },
+      {
+        file: "t19.m4a",
+        n: "空心人札记“生命是一万次的谎话，吊唁着梦和童话”",
+        by: "曲库 · 2:58"
+      },
+      {
+        file: "t20.m4a",
+        n: "英雄主义pt.2",
+        by: "曲库 · 2:22"
+      },
+      {
+        file: "t21.m4a",
+        n: "葬花",
+        by: "曲库 · 3:55"
+      },
+    ];
+
+</script>
   <script>
 /* ==== 21-audio.js ==== */
 /* ==================================================================
- * 引擎层 · 背景音乐（需求 18）
+ * 引擎层 · 背景音乐 / 歌单（v1.5.7 重做）
  * ------------------------------------------------------------------
- * 口径（已与维护者确认）：
- *   · 「Night cursing」找不到就搁置，不乱认曲名
- *   · 不放仓库外的音频链接、不联网 —— 双击 index.html 离线也能播
- *   · 默认曲目用 Web Audio API **程序化生成**的短循环，
- *     不引入任何版权音频文件，也不占包体积
- *   · 支持本地导入任意浏览器能解码的格式（mp3 / ogg / wav / m4a / flac …）
- *   · 音量可调，设置写入 localStorage
+ * 曲库内容在 **js/21b-audio-tracks.js**（改完刷新即生效，别在这里加曲子）。
+ * 音频文件放 assets/music/。这个文件只管播放与界面。
  *
- * ★ 浏览器不允许「页面一打开就出声」，所以默认始终是暂停，
- *   玩家点一次「▶ 播放」才真正启动 AudioContext。
- *   导入的本地文件只在本次会话有效（blob URL 刷新即失效）。
+ *   · 三种来源：曲库（仓库里的文件）/ 本地导入（blob）/ 内置备用（合成）
+ *   · 玩家把任意来源组合成一个歌单，上下移或拖拽排序，可增删
+ *   · 循环模式：顺序循环 / 单曲循环 / 随机
+ *   · 可拖动的听歌进度条（timeupdate 更新，拖动即 seek）
+ *   · 音量、歌单、循环模式都写进 localStorage
  *
- * 想加一首内置曲：在 AUDIO_TRACKS 里照抄一份，改 notes / bpm / wave。
- * notes 用 MIDI 音高（60 = 中央 C），0 表示休止。
+ * ★ 浏览器不允许页面一打开就出声：默认暂停，玩家点一次「▶ 播放」才启动。
+ * ★ 导入的本地文件只在本次会话有效（blob URL 刷新即失效），读档时自动滤掉。
+ * ★ 曲库为空时不自动播放任何东西；面板会提示去放文件或本地导入。
  *
- * 维护等级：配置层（曲目表随便改）/ 引擎层（播放函数别乱动）
+ * 维护等级：配置层（曲目表在 21b）/ 引擎层（下面别乱动）
  * ================================================================== */
 
+    /* 内置备用：Web Audio 实时合成的短循环，不加载任何外部文件。
+     * v1.5.7 起降级为「备用」，默认不进歌单 —— 默认曲库由 21b 决定。 */
     const AUDIO_TRACKS = [
-      {
-        id: "lamp", n: "晚自习的灯", tag: "慢 · 正弦 · 一拍一音",
-        bpm: 62, wave: "sine", gain: .16, echo: .22, pad: true,
-        notes: [60, 64, 67, 72, 67, 64, 62, 0, 60, 64, 69, 72, 69, 64, 62, 0]
-      },
-      {
-        id: "lixing", n: "立行号", tag: "平稳 · 五声音阶",
-        bpm: 76, wave: "triangle", gain: .13, echo: .14, pad: true,
-        notes: [60, 62, 64, 67, 69, 67, 64, 62, 60, 0, 64, 67, 69, 72, 69, 0]
-      },
-      {
-        id: "stars", n: "群星", tag: "稀疏 · 高音 · 长回声",
-        bpm: 52, wave: "sine", gain: .12, echo: .42, pad: false,
-        notes: [72, 0, 0, 79, 0, 76, 0, 0, 74, 0, 0, 81, 0, 79, 0, 0]
-      },
-      {
-        id: "grass", n: "草原", tag: "明亮 · 大调 · 稍快",
-        bpm: 96, wave: "triangle", gain: .11, echo: .12, pad: true,
-        notes: [67, 69, 71, 72, 71, 69, 67, 64, 62, 64, 67, 69, 67, 64, 62, 0]
-      },
-      {
-        id: "rain", n: "雨后", tag: "小调 · 很慢 · 低音垫",
-        bpm: 56, wave: "sine", gain: .15, echo: .30, pad: true,
-        notes: [57, 60, 64, 0, 62, 60, 57, 0, 55, 57, 60, 64, 62, 0, 57, 0]
-      },
-      {
-        id: "wind", n: "风的形状", tag: "轻 · 无和弦垫 · 跳音",
-        bpm: 108, wave: "sine", gain: .10, echo: .26, pad: false,
-        notes: [72, 76, 79, 0, 76, 74, 72, 0, 69, 72, 76, 0, 74, 72, 69, 0]
-      },
-      {
-        id: "dusk", n: "黄昏教学楼", tag: "暖 · 慢三拍",
-        bpm: 68, wave: "triangle", gain: .13, echo: .20, pad: true,
-        notes: [60, 0, 64, 67, 0, 64, 62, 0, 59, 0, 62, 67, 0, 64, 62, 0]
-      },
-      {
-        id: "ink", n: "素墨", tag: "极简 · 留白多",
-        bpm: 48, wave: "sine", gain: .10, echo: .36, pad: false,
-        notes: [60, 0, 0, 0, 67, 0, 0, 0, 64, 0, 0, 0, 62, 0, 0, 0]
-      }
+      {id: "lamp", n: "晚自习的灯", tag: "慢 · 正弦 · 一拍一音", bpm: 62, wave: "sine", gain: .16, echo: .22, pad: true,
+        notes: [60, 64, 67, 72, 67, 64, 62, 0, 60, 64, 69, 72, 69, 64, 62, 0]},
+      {id: "lixing", n: "立行号", tag: "平稳 · 五声音阶", bpm: 76, wave: "triangle", gain: .13, echo: .14, pad: true,
+        notes: [60, 62, 64, 67, 69, 67, 64, 62, 60, 0, 64, 67, 69, 72, 69, 0]},
+      {id: "stars", n: "群星", tag: "稀疏 · 高音 · 长回声", bpm: 52, wave: "sine", gain: .12, echo: .42, pad: false,
+        notes: [72, 0, 0, 79, 0, 76, 0, 0, 74, 0, 0, 81, 0, 79, 0, 0]},
+      {id: "grass", n: "草原", tag: "明亮 · 大调 · 稍快", bpm: 96, wave: "triangle", gain: .11, echo: .12, pad: true,
+        notes: [67, 69, 71, 72, 71, 69, 67, 64, 62, 64, 67, 69, 67, 64, 62, 0]},
+      {id: "rain", n: "雨后", tag: "小调 · 很慢 · 低音垫", bpm: 56, wave: "sine", gain: .15, echo: .30, pad: true,
+        notes: [57, 60, 64, 0, 62, 60, 57, 0, 55, 57, 60, 64, 62, 0, 57, 0]},
+      {id: "wind", n: "风的形状", tag: "轻 · 无和弦垫 · 跳音", bpm: 108, wave: "sine", gain: .10, echo: .26, pad: false,
+        notes: [72, 76, 79, 0, 76, 74, 72, 0, 69, 72, 76, 0, 74, 72, 69, 0]},
+      {id: "dusk", n: "黄昏教学楼", tag: "暖 · 慢三拍", bpm: 68, wave: "triangle", gain: .13, echo: .20, pad: true,
+        notes: [60, 0, 64, 67, 0, 64, 62, 0, 59, 0, 62, 67, 0, 64, 62, 0]},
+      {id: "ink", n: "素墨", tag: "极简 · 留白多", bpm: 48, wave: "sine", gain: .10, echo: .36, pad: false,
+        notes: [60, 0, 0, 0, 67, 0, 0, 0, 64, 0, 0, 0, 62, 0, 0, 0]}
     ];
 
-    const AUDIO_KEY = "htzx_audio_v1";
+    const AUDIO_KEY = "htzx_audio_v2";
     let AUDIO = {
       ctx: null, master: null, delay: null, timer: null,
-      track: "lamp", volume: .45, playing: false, step: 0,
-      fileEl: null, fileName: "", fileUrl: "", source: "builtin"
+      volume: .45, playing: false,
+      el: null,                 // 统一的 <audio>，用于曲库 / 本地导入
+      curId: "", idx: 0, srcTry: 0,
+      seeking: false, seekPct: 0,
+      queue: [], order: "loop",   // loop | one | random
+      imported: [],               // {id, n, url, fileName}
+      builtinStep: 0,
+      dragFrom: -1
     };
+
+    /* ------------------------------------------------------------------
+     * 曲目录：三种来源合成一张表，界面和歌单都按 id 引用
+     * ------------------------------------------------------------------ */
+    function audioLibEntries() {
+      const list = (typeof AUDIO_LIBRARY !== "undefined" && Array.isArray(AUDIO_LIBRARY)) ? AUDIO_LIBRARY : [];
+      return list.filter(t => t && (t.file || t.url)).map((t, i) => {
+        /* v1.5.8 多格式兼容：主源 + 可选 alt 回退源，按浏览器能力自动挑 */
+        const srcs = [];
+        if (t.url) srcs.push(t.url);
+        else {
+          if (t.file) srcs.push("assets/music/" + t.file);
+          if (t.alt) srcs.push("assets/music/" + t.alt);
+        }
+        return {id: "lib:" + i, kind: "lib", n: String(t.n || t.file || "未命名"),
+          by: String(t.by || ""), srcs: srcs, src: srcs[0] || ""};
+      });
+    }
+    function audioFileEntries() {
+      return AUDIO.imported.map(x => ({id: x.id, kind: "file", n: x.n, by: "本地导入",
+        srcs: [x.url], src: x.url}));
+    }
+    function audioBuiltinEntries() {
+      return AUDIO_TRACKS.map(t => ({id: "built:" + t.id, kind: "builtin", n: t.n,
+        by: "内置备用 · " + t.tag, srcs: [], src: "", raw: t}));
+    }
+    function audioAllEntries() {return audioLibEntries().concat(audioFileEntries(), audioBuiltinEntries());}
+    function audioEntry(id) {return audioAllEntries().find(x => x.id === id) || null;}
 
     function audioLoad() {
       try {
         const d = JSON.parse(localStorage.getItem(AUDIO_KEY) || "{}");
-        if (AUDIO_TRACKS.some(t => t.id === d.track)) AUDIO.track = d.track;
         if (Number.isFinite(d.volume)) AUDIO.volume = Math.max(0, Math.min(1, d.volume));
-      } catch (e) {}
+        if (["loop", "one", "random"].indexOf(d.order) >= 0) AUDIO.order = d.order;
+        if (Array.isArray(d.queue)) {
+          /* 本地导入的 blob URL 刷新就失效，读回来时滤掉，别留一首点不动的 */
+          AUDIO.queue = d.queue.filter(id => typeof id === "string" && id.indexOf("file:") !== 0 && audioEntry(id));
+        } else {
+          /* 第一次打开：曲库里有什么就全进歌单（曲库为空 → 空歌单） */
+          AUDIO.queue = audioLibEntries().map(x => x.id);
+        }
+        if (typeof d.idx === "number") AUDIO.idx = Math.max(0, Math.min(AUDIO.queue.length - 1, d.idx));
+        if (typeof d.curId === "string" && audioEntry(d.curId)) AUDIO.curId = d.curId;
+      } catch (e) {AUDIO.queue = audioLibEntries().map(x => x.id);}
     }
     function audioSave() {
-      try {localStorage.setItem(AUDIO_KEY, JSON.stringify({track: AUDIO.track, volume: AUDIO.volume}));} catch (e) {}
+      try {
+        localStorage.setItem(AUDIO_KEY, JSON.stringify({
+          volume: AUDIO.volume, order: AUDIO.order, queue: AUDIO.queue,
+          idx: AUDIO.idx, curId: AUDIO.curId
+        }));
+      } catch (e) {}
     }
 
+    /* ------------------------------------------------------------------
+     * 多格式兼容（v1.5.8）
+     * ------------------------------------------------------------------
+     * 曲库是 m4a / AAC；玩家还会导入 mp3 / ogg / flac / opus / webm …
+     * 用 canPlayType 逐源判断，挑第一个浏览器说得出 "probably"/"maybe" 的。
+     * 判断不出来就交给浏览器自己试，error 事件再自动切下一个源 ——
+     * 不会因为一首放不了就把整个歌单卡住。
+     * ------------------------------------------------------------------ */
+    const AUDIO_FORMATS = [
+      {ext: "mp3",  mime: 'audio/mpeg',                       label: "MP3"},
+      {ext: "m4a",  mime: 'audio/mp4; codecs="mp4a.40.2"',  label: "M4A / AAC"},
+      {ext: "aac",  mime: 'audio/aac',                        label: "AAC"},
+      {ext: "mp4",  mime: 'audio/mp4',                        label: "MP4 音频"},
+      {ext: "ogg",  mime: 'audio/ogg; codecs="vorbis"',       label: "Ogg Vorbis"},
+      {ext: "oga",  mime: 'audio/ogg',                        label: "Ogg"},
+      {ext: "opus", mime: 'audio/ogg; codecs="opus"',         label: "Opus"},
+      {ext: "wav",  mime: 'audio/wav',                        label: "WAV"},
+      {ext: "wave", mime: 'audio/wav',                        label: "WAV"},
+      {ext: "flac", mime: 'audio/flac',                       label: "FLAC"},
+      {ext: "webm", mime: 'audio/webm; codecs="opus"',        label: "WebM"},
+      {ext: "3gp",  mime: 'audio/3gpp',                       label: "3GP"},
+      {ext: "aif",  mime: 'audio/aiff',                       label: "AIFF"},
+      {ext: "aiff", mime: 'audio/aiff',                       label: "AIFF"}
+    ];
+    const AUDIO_IMPORT_RE = /\.(mp3|m4a|aac|mp4|ogg|oga|opus|wav|wave|flac|webm|mpga|mpeg|3gp|aif|aiff|caf)$/i;
+
+    function audioFmtOf(src) {
+      const ext = String(src || "").split("?")[0].split("#")[0].split(".").pop().toLowerCase();
+      return AUDIO_FORMATS.find(f => f.ext === ext) || null;
+    }
+    function audioCanPlay(src) {
+      const f = audioFmtOf(src);
+      if (!f) return true;                 /* 认不出的扩展名交给浏览器试，别提前拦 */
+      try {
+        const el = AUDIO.el || document.createElement("audio");
+        const r = el.canPlayType(f.mime);
+        return r !== "";                  /* "probably" / "maybe" 都算能试 */
+      } catch (e) {return true;}
+    }
+    function audioPickSrc(e, from) {
+      const srcs = (e && e.srcs && e.srcs.length) ? e.srcs : (e && e.src ? [e.src] : []);
+      if (!srcs.length) return "";
+      for (let i = (from || 0); i < srcs.length; i++) if (audioCanPlay(srcs[i])) return srcs[i];
+      return srcs[0];
+    }
+    function audioFormatReport() {
+      const out = [];
+      ["mp3", "m4a", "ogg", "opus", "wav", "flac", "webm"].forEach(ext => {
+        const f = AUDIO_FORMATS.find(x => x.ext === ext);
+        if (!f) return;
+        let ok = false;
+        try {ok = (AUDIO.el || document.createElement("audio")).canPlayType(f.mime) !== "";} catch (e) {}
+        out.push((ok ? "✅ " : "❌ ") + f.label);
+      });
+      return out.join("　");
+    }
+
+    /* ------------------------------------------------------------------
+     * Web Audio（只给内置备用用）
+     * ------------------------------------------------------------------ */
     function audioEnsureCtx() {
       if (AUDIO.ctx) return true;
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) {if (typeof toast === "function") toast("这个浏览器不支持内置音乐，可以试试导入本地音频。"); return false;}
+      if (!AC) {if (typeof toast === "function") toast("这个浏览器放不了内置曲，可以导入本地音频。"); return false;}
       try {
         AUDIO.ctx = new AC();
-        AUDIO.master = AUDIO.ctx.createGain();
-        AUDIO.master.gain.value = AUDIO.volume * .5;   // 内置曲整体压低一点，别盖过音效
-        AUDIO.delay = AUDIO.ctx.createDelay(1.0);
-        AUDIO.delay.delayTime.value = .28;
+        AUDIO.master = AUDIO.ctx.createGain(); AUDIO.master.gain.value = AUDIO.volume * .5;
+        AUDIO.delay = AUDIO.ctx.createDelay(1.0); AUDIO.delay.delayTime.value = .28;
         const fb = AUDIO.ctx.createGain(); fb.gain.value = .22;
         AUDIO.master.connect(AUDIO.ctx.destination);
-        AUDIO.delay.connect(fb); fb.connect(AUDIO.delay);
-        AUDIO.delay.connect(AUDIO.master);
+        AUDIO.delay.connect(fb); fb.connect(AUDIO.delay); AUDIO.delay.connect(AUDIO.master);
         return true;
       } catch (e) {return false;}
     }
-
     function midiHz(n) {return 440 * Math.pow(2, (n - 69) / 12);}
-
     function audioNote(n, wave, gain, echo, dur) {
       if (!AUDIO.ctx || n === 0) return;
-      const t = AUDIO.ctx.currentTime;
-      const osc = AUDIO.ctx.createOscillator();
-      const g = AUDIO.ctx.createGain();
+      const t = AUDIO.ctx.currentTime, osc = AUDIO.ctx.createOscillator(), g = AUDIO.ctx.createGain();
       osc.type = wave; osc.frequency.value = midiHz(n);
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(gain, t + .035);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .035);
       g.gain.exponentialRampToValueAtTime(.0001, t + dur);
       osc.connect(g); g.connect(AUDIO.master);
       if (echo > 0 && AUDIO.delay) {const e = AUDIO.ctx.createGain(); e.gain.value = echo; g.connect(e); e.connect(AUDIO.delay);}
       osc.start(t); osc.stop(t + dur + .05);
-      /* 八度下方铺一层很轻的垫音，听起来不那么单薄 */
-      const sub = AUDIO.ctx.createOscillator();
-      const sg = AUDIO.ctx.createGain();
+      const sub = AUDIO.ctx.createOscillator(), sg = AUDIO.ctx.createGain();
       sub.type = "sine"; sub.frequency.value = midiHz(n - 12);
-      sg.gain.setValueAtTime(0, t);
-      sg.gain.linearRampToValueAtTime(gain * .32, t + .06);
+      sg.gain.setValueAtTime(0, t); sg.gain.linearRampToValueAtTime(gain * .32, t + .06);
       sg.gain.exponentialRampToValueAtTime(.0001, t + dur * 1.3);
-      sub.connect(sg); sg.connect(AUDIO.master);
-      sub.start(t); sub.stop(t + dur * 1.3 + .05);
-    }
-
-    function audioTick() {
-      if (!AUDIO.playing || AUDIO.source !== "builtin") return;
-      const t = AUDIO_TRACKS.find(x => x.id === AUDIO.track) || AUDIO_TRACKS[0];
-      const beat = 60 / t.bpm;
-      const n = t.notes[AUDIO.step % t.notes.length];
-      audioNote(n, t.wave, t.gain, t.echo, beat * 1.7);
-      /* 和弦垫：每 4 拍给一个长一点的低音，不抢主旋律 */
-      if (t.pad && AUDIO.step % 4 === 0) audioNote(48 + (AUDIO.step % 8 ? 5 : 0), "sine", t.gain * .4, 0, beat * 3.4);
-      AUDIO.step++;
+      sub.connect(sg); sg.connect(AUDIO.master); sub.start(t); sub.stop(t + dur * 1.3 + .05);
     }
 
     function audioStopTimers() {
       if (AUDIO.timer) {clearInterval(AUDIO.timer); AUDIO.timer = null;}
-      if (AUDIO.ctx && AUDIO.ctx.state === "running") {
-        /* 不 suspend —— 内置曲靠 gain 静音更平滑，导入文件单独 pause */
-      }
       if (AUDIO.master) AUDIO.master.gain.value = 0;
     }
 
+    /* ------------------------------------------------------------------
+     * 播放核心
+     * ------------------------------------------------------------------ */
     function audioPause() {
       AUDIO.playing = false;
       audioStopTimers();
-      if (AUDIO.fileEl) {try {AUDIO.fileEl.pause();} catch (e) {}}
+      if (AUDIO.el) {try {AUDIO.el.pause();} catch (e) {}}
       audioSave();
       if (typeof audioPanelRefresh === "function") audioPanelRefresh();
     }
 
-    function audioPlay(trackId) {
-      if (trackId) {AUDIO.track = trackId; AUDIO.source = "builtin"; AUDIO.step = 0;}
-      if (AUDIO.fileEl) {try {AUDIO.fileEl.pause();} catch (e) {}}
-      if (!audioEnsureCtx()) return;
-      if (AUDIO.ctx.state === "suspended") {try {AUDIO.ctx.resume();} catch (e) {}}
+    function audioPlayEntry(id) {
+      const e = audioEntry(id);
+      if (!e) {if (typeof toast === "function") toast("这首不在曲库里了，重新选一首吧。"); return;}
       audioStopTimers();
-      AUDIO.master.gain.value = AUDIO.volume * .5;
-      AUDIO.playing = true;
-      AUDIO.source = "builtin";
-      audioTick();
-      const t = AUDIO_TRACKS.find(x => x.id === AUDIO.track) || AUDIO_TRACKS[0];
-      AUDIO.timer = setInterval(audioTick, 60 / t.bpm * 1000);
+      if (AUDIO.el) {try {AUDIO.el.pause();} catch (e) {}}
+      AUDIO.curId = id;
+      const qi = AUDIO.queue.indexOf(id); if (qi >= 0) AUDIO.idx = qi;
+
+      if (e.kind === "builtin") {
+        if (!audioEnsureCtx()) return;
+        if (AUDIO.ctx.state === "suspended") {try {AUDIO.ctx.resume();} catch (x) {}}
+        AUDIO.master.gain.value = AUDIO.volume * .5;
+        AUDIO.builtinStep = 0;
+        const t = e.raw, beat = 60 / t.bpm;
+        const tick = () => {
+          if (!AUDIO.playing || AUDIO.curId !== id) return;
+          const n = t.notes[AUDIO.builtinStep % t.notes.length];
+          audioNote(n, t.wave, t.gain, t.echo, beat * 1.7);
+          if (t.pad && AUDIO.builtinStep % 4 === 0) audioNote(48 + (AUDIO.builtinStep % 8 ? 5 : 0), "sine", t.gain * .4, 0, beat * 3.4);
+          AUDIO.builtinStep++;
+          /* 内置曲是无限短循环，走两轮就当「一首放完」，交给歌单切下一首 */
+          if (AUDIO.builtinStep >= t.notes.length * 2) audioNext(true);
+        };
+        AUDIO.playing = true; tick();
+        AUDIO.timer = setInterval(tick, beat * 1000);
+      } else {
+        if (!AUDIO.el) {
+          AUDIO.el = new Audio();
+          AUDIO.el.preload = "metadata";
+          AUDIO.el.addEventListener("timeupdate", audioOnTime);
+          AUDIO.el.addEventListener("loadedmetadata", audioOnTime);
+          AUDIO.el.addEventListener("ended", () => {if (AUDIO.playing) audioNext(true);});
+          AUDIO.el.addEventListener("error", () => {
+            const cur = audioEntry(AUDIO.curId);
+            const srcs = (cur && cur.srcs && cur.srcs.length) ? cur.srcs : (cur && cur.src ? [cur.src] : []);
+            /* 主源放不了 → 自动试下一个回退源（m4a 不行就换 mp3） */
+            if (srcs.length > 1 && AUDIO.srcTry < srcs.length - 1) {
+              AUDIO.srcTry++;
+              const next = srcs[AUDIO.srcTry];
+              AUDIO.el.src = next; AUDIO.el.load();
+              AUDIO.el.play().catch(() => {});
+              if (typeof toast === "function") toast("这个格式放不了，正在试备用格式…");
+              return;
+            }
+            if (typeof toast === "function") toast("《" + (cur ? cur.n : "这首") +
+              "》放不了：确认 assets/music/ 里有文件，或换 MP3 / OGG 格式。");
+          });
+        }
+        AUDIO.srcTry = 0;
+        AUDIO.el.src = audioPickSrc(e, 0);
+        AUDIO.el.loop = (AUDIO.order === "one");
+        AUDIO.el.volume = AUDIO.volume;
+        const pr = AUDIO.el.play();
+        if (pr && pr.catch) pr.catch(() => {
+          if (typeof toast === "function") toast("点一下「▶ 播放」再试，或检查音频文件是否放对了目录。");
+        });
+        AUDIO.playing = true;
+      }
       audioSave();
       if (typeof audioPanelRefresh === "function") audioPanelRefresh();
     }
 
-    function audioPlayFile(file) {
-      if (!file) return;
-      audioStopTimers();
-      AUDIO.playing = false;
-      if (AUDIO.fileUrl) {try {URL.revokeObjectURL(AUDIO.fileUrl);} catch (e) {}}
-      AUDIO.fileUrl = URL.createObjectURL(file);
-      if (!AUDIO.fileEl) AUDIO.fileEl = new Audio();
-      AUDIO.fileEl.src = AUDIO.fileUrl;
-      AUDIO.fileEl.loop = true;
-      AUDIO.fileEl.volume = AUDIO.volume;
-      AUDIO.fileName = file.name;
-      AUDIO.source = "file";
-      const pr = AUDIO.fileEl.play();
-      if (pr && pr.catch) pr.catch(() => {
-        if (typeof toast === "function") toast("这个格式浏览器放不了，换 mp3 / ogg / wav 试试。");
-      });
-      AUDIO.playing = true;
-      if (typeof audioPanelRefresh === "function") audioPanelRefresh();
+    function audioNext(natural) {
+      const q = AUDIO.queue;
+      if (!q.length) {audioPause(); return;}
+      if (AUDIO.order === "one" && AUDIO.curId) {audioPlayEntry(AUDIO.curId); return;}
+      if (AUDIO.order === "random" && q.length > 1) {
+        let k = AUDIO.idx;
+        while (k === AUDIO.idx) k = Math.floor(Math.random() * q.length);
+        AUDIO.idx = k;
+      } else {
+        AUDIO.idx = (AUDIO.idx + 1) % q.length;
+      }
+      audioPlayEntry(q[AUDIO.idx]);
+    }
+    function audioPrev() {
+      const q = AUDIO.queue; if (!q.length) return;
+      AUDIO.idx = (AUDIO.idx - 1 + q.length) % q.length;
+      audioPlayEntry(q[AUDIO.idx]);
+    }
+
+    function audioToggle() {
+      if (AUDIO.playing) {audioPause(); return;}
+      if (!AUDIO.queue.length) {
+        if (typeof toast === "function") toast("歌单还是空的：去曲库点「+」，或导入一首本地音乐。");
+        return;
+      }
+      const id = AUDIO.curId && audioEntry(AUDIO.curId) ? AUDIO.curId : AUDIO.queue[Math.min(AUDIO.idx, AUDIO.queue.length - 1)];
+      audioPlayEntry(id);
     }
 
     function audioSetVolume(v) {
       AUDIO.volume = Math.max(0, Math.min(1, Number(v) || 0));
-      if (AUDIO.master && AUDIO.playing && AUDIO.source === "builtin") AUDIO.master.gain.value = AUDIO.volume * .5;
-      if (AUDIO.fileEl) AUDIO.fileEl.volume = AUDIO.volume;
+      if (AUDIO.master && AUDIO.playing) AUDIO.master.gain.value = AUDIO.volume * .5;
+      if (AUDIO.el) AUDIO.el.volume = AUDIO.volume;
       audioSave();
       const el = document.getElementById("audioVolVal");
       if (el) el.textContent = Math.round(AUDIO.volume * 100) + "%";
     }
 
-    function audioToggle() {
-      if (AUDIO.playing) audioPause();
-      else if (AUDIO.source === "file" && AUDIO.fileEl) {
-        AUDIO.fileEl.volume = AUDIO.volume;
-        AUDIO.fileEl.play().catch(() => {});
-        AUDIO.playing = true;
-        if (typeof audioPanelRefresh === "function") audioPanelRefresh();
-      } else audioPlay();
+    function audioSetOrder(k) {
+      AUDIO.order = (["loop", "one", "random"].indexOf(k) >= 0) ? k : "loop";
+      if (AUDIO.el) AUDIO.el.loop = (AUDIO.order === "one");
+      audioSave();
+      if (typeof audioPanelRefresh === "function") audioPanelRefresh();
     }
 
     /* ------------------------------------------------------------------
-     * 界面：曲目格子 + 音量滑块 + 本地导入
-     * 用 showPopup 的 afterRender 挂事件；按钮全部内联 onclick，
-     * 因为刷新面板时只替换 innerHTML，重新挂一遍更省事。
+     * 进度条 · v1.6.0 重做
+     * ------------------------------------------------------------------
+     * 旧版两个毛病（维护者反馈「鬼畜抽搐 / 跳不到实际位置」）：
+     *   1. 拖动时靠 document.activeElement 判断要不要回写滑块值。
+     *      鼠标 / 触屏拖动时 activeElement 常常根本不是那个 input，
+     *      timeupdate 每 ~250ms 就把 value 抢回旧位置 → 抽搐。
+     *   2. 每个 oninput 都立刻改 currentTime，一拖就是十几次 seek，
+     *      浏览器反复解码跳转，timeupdate 带着滞后值回来，又抢滑块。
+     *   3. 没有「松手」事件，切歌 / 换循环时 audioPanelRefresh() 整体
+     *      重建 innerHTML，正在拖的滑块被换掉。
+     *   4. 内置备用曲没有真实时间轴，拖了只改乐句步数，看起来像没跳。
+     *
+     * 现在：**拖的时候只预览，不碰音频；松手才真正 seek 一次。**
+     *   pointerdown → seeking=true → timeupdate 一律不碰滑块
+     *   input       → 只改「预览时间」文字
+     *   change / pointerup / blur → seeking=false → 真跳一次 → 刷新
+     * 内置曲的进度条直接禁用并写明「实时循环」，不再给假的拖动。
+     * ------------------------------------------------------------------ */
+    function audioFmt(s) {
+      if (!isFinite(s) || s < 0) s = 0;
+      const m = Math.floor(s / 60), x = Math.floor(s % 60);
+      return m + ":" + (x < 10 ? "0" : "") + x;
+    }
+    function audioSeekPct(v) {return Math.max(0, Math.min(1000, Number(v) || 0));}
+
+    /* timeupdate / loadedmetadata：只改文字与 disabled，不重建面板 */
+    function audioOnTime() {
+      const seek = document.getElementById("audioSeek");
+      if (!seek || !AUDIO.el) return;
+      const e = audioEntry(AUDIO.curId);
+      const isBuiltin = !!(e && e.kind === "builtin");
+      const d = AUDIO.el.duration, c = AUDIO.el.currentTime;
+      const b = document.getElementById("audioDur");
+      if (b) b.textContent = isBuiltin ? "实时循环" : (isFinite(d) && d > 0 ? audioFmt(d) : "--:--");
+      if (isBuiltin) {seek.disabled = true; return;}
+      const ready = isFinite(d) && d > 0;
+      seek.disabled = !ready;              /* metadata 没好之前不许拖 */
+      if (AUDIO.seeking) return;            /* ★ 拖动中一律不碰滑块 */
+      if (!ready) return;
+      seek.value = String(Math.round(c / d * 1000));
+      seek.classList.remove("dragging");
+      const a = document.getElementById("audioCur");
+      if (a) a.textContent = audioFmt(c);
+    }
+
+    /* 按下：进入拖动态 */
+    function audioSeekStart() {
+      if (!audioEntry(AUDIO.curId)) return;
+      AUDIO.seeking = true;
+      const seek = document.getElementById("audioSeek");
+      if (seek) seek.classList.add("dragging");
+    }
+    /* 拖动中：只预览时间，不改 currentTime —— 不抽搐的关键 */
+    function audioSeekPreview(v) {
+      const pct = audioSeekPct(v);
+      AUDIO.seekPct = pct;
+      const d = AUDIO.el && isFinite(AUDIO.el.duration) ? AUDIO.el.duration : 0;
+      const a = document.getElementById("audioCur");
+      if (a && d > 0) a.textContent = audioFmt(pct / 1000 * d);
+    }
+    /* 松手 / 键盘结束：真正跳一次。
+     * pointerup 与 change 会先后各来一次，用「同值 + 80ms 内」合并，
+     * 不去拦连续两次不同位置的跳转。 */
+    function audioSeekEnd(v) {
+      const pct = audioSeekPct(v), now = Date.now();
+      if (!AUDIO.seeking && AUDIO.seekEndAt && now - AUDIO.seekEndAt < 80 && AUDIO.seekEndVal === pct) return;
+      AUDIO.seeking = false;
+      AUDIO.seekEndAt = now; AUDIO.seekEndVal = pct;
+      audioSeekTo(pct);
+      if (typeof audioPanelRefresh === "function") audioPanelRefresh();
+    }
+    /* 真正的 seek（保留同名入口，供程序调用 / 兼容） */
+    function audioSeekTo(v) {
+      const pct = audioSeekPct(v);
+      AUDIO.seekPct = pct;
+      const e = audioEntry(AUDIO.curId);
+      if (e && e.kind === "builtin") {    /* 内置曲按乐句定位 */
+        const t = e.raw;
+        AUDIO.builtinStep = Math.floor(pct / 1000 * t.notes.length * 2);
+        return true;
+      }
+      if (!AUDIO.el || !isFinite(AUDIO.el.duration) || AUDIO.el.duration <= 0) return false;
+      const target = pct / 1000 * AUDIO.el.duration;
+      try {AUDIO.el.currentTime = target;} catch (err) {return false;}
+      const a = document.getElementById("audioCur");
+      if (a) a.textContent = audioFmt(AUDIO.el.currentTime);
+      return true;
+    }
+
+    /* ------------------------------------------------------------------
+     * 歌单编辑：加入 / 移除 / 上下移 / 拖拽
+     * ------------------------------------------------------------------ */
+    function audioQueueAdd(id) {
+      if (!audioEntry(id)) return;
+      AUDIO.queue.push(id); audioSave();
+      if (typeof audioPanelRefresh === "function") audioPanelRefresh();
+    }
+    function audioQueueAddAll() {
+      audioLibEntries().concat(audioBuiltinEntries()).forEach(x => {
+        if (AUDIO.queue.indexOf(x.id) < 0) AUDIO.queue.push(x.id);
+      });
+      audioSave();
+      if (typeof audioPanelRefresh === "function") audioPanelRefresh();
+    }
+    function audioQueueClear() {
+      AUDIO.queue = []; AUDIO.idx = 0; AUDIO.curId = "";
+      audioPause();
+    }
+    function audioQueueRemove(i) {
+      if (i < 0 || i >= AUDIO.queue.length) return;
+      const wasCur = AUDIO.queue[i] === AUDIO.curId;
+      AUDIO.queue.splice(i, 1);
+      if (AUDIO.idx >= AUDIO.queue.length) AUDIO.idx = Math.max(0, AUDIO.queue.length - 1);
+      if (wasCur) {AUDIO.curId = ""; audioPause();}
+      else {audioSave(); if (typeof audioPanelRefresh === "function") audioPanelRefresh();}
+    }
+    function audioQueueMove(i, d) {
+      const j = i + d;
+      if (i < 0 || j < 0 || i >= AUDIO.queue.length || j >= AUDIO.queue.length) return;
+      const t = AUDIO.queue[i]; AUDIO.queue[i] = AUDIO.queue[j]; AUDIO.queue[j] = t;
+      if (AUDIO.curId === t) AUDIO.idx = j;
+      audioSave();
+      if (typeof audioPanelRefresh === "function") audioPanelRefresh();
+    }
+    function audioDragStart(ev, i) {
+      AUDIO.dragFrom = i;
+      try {ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", String(i));} catch (e) {}
+    }
+    function audioDragOver(ev) {try {ev.preventDefault(); ev.dataTransfer.dropEffect = "move";} catch (e) {}}
+    function audioDrop(ev, i) {
+      try {ev.preventDefault();} catch (e) {}
+      const from = AUDIO.dragFrom;
+      AUDIO.dragFrom = -1;
+      if (typeof from !== "number" || from < 0 || from === i || from >= AUDIO.queue.length) return;
+      const id = AUDIO.queue.splice(from, 1)[0];
+      AUDIO.queue.splice(i, 0, id);
+      AUDIO.idx = AUDIO.queue.indexOf(AUDIO.curId); if (AUDIO.idx < 0) AUDIO.idx = 0;
+      audioSave();
+      if (typeof audioPanelRefresh === "function") audioPanelRefresh();
+    }
+
+    function audioImportFiles(files) {
+      if (!files || !files.length) return;
+      let added = 0, rejected = [];
+      Array.prototype.forEach.call(files, f => {
+        if (!f) return;
+        /* 双判断：有些系统给的 f.type 是空的，只认扩展名；
+         * 反过来有些浏览器给 application/octet-stream，也别误杀。 */
+        const byName = AUDIO_IMPORT_RE.test(f.name || "");
+        const byMime = /^audio\//i.test(f.type || "") || /octet-stream/i.test(f.type || "");
+        if (!byName && !byMime) {rejected.push(f.name); return;}
+        const id = "file:" + Date.now() + ":" + AUDIO.imported.length + ":" + Math.random().toString(36).slice(2, 6);
+        const url = URL.createObjectURL(f);
+        AUDIO.imported.push({id: id, n: f.name, url: url, fileName: f.name});
+        AUDIO.queue.push(id); added++;
+      });
+      audioSave();
+      if (rejected.length && typeof toast === "function")
+        toast("跳过了 " + rejected.length + " 个不是音频的文件：" + rejected.slice(0, 2).join("、"));
+      if (!added && !rejected.length && typeof toast === "function")
+        toast("没读到文件，换 mp3 / ogg / wav / m4a 试试。");
+      if (typeof audioPanelRefresh === "function") audioPanelRefresh();
+    }
+
+    /* ------------------------------------------------------------------
+     * 兼容旧入口（index.html 与其它模块可能还在调这些名字）
+     * ------------------------------------------------------------------ */
+    function audioPlay(trackId) {
+      const id = trackId ? "built:" + trackId : "";
+      if (id && audioEntry(id)) {
+        if (AUDIO.queue.indexOf(id) < 0) AUDIO.queue.push(id);
+        audioPlayEntry(id);
+      } else audioToggle();
+    }
+    function audioPlayFile(file) {audioImportFiles([file]);}
+    function audioPlayFileAgain() {if (AUDIO.curId) audioPlayEntry(AUDIO.curId); else audioToggle();}
+
+    /* ------------------------------------------------------------------
+     * 界面
      * ------------------------------------------------------------------ */
     function audioPanelHtml() {
-      const cur = AUDIO_TRACKS.find(t => t.id === AUDIO.track) || AUDIO_TRACKS[0];
+      const cur = audioEntry(AUDIO.curId);
       const state = AUDIO.playing
-        ? `<span style="color:var(--green)">♪ 正在播放 · ${AUDIO.source === "file" ? TZ(AUDIO.fileName) : TZ(cur.n)}</span>`
-        : `<span style="color:var(--dim)">已暂停 · 选一首点播放</span>`;
+        ? `<span style="color:var(--green)">♪ 正在播放 · ${TZ(cur ? cur.n : "")}</span>`
+        : `<span style="color:var(--dim)">已暂停${AUDIO.queue.length ? " · 点播放继续" : " · 歌单还是空的"}</span>`;
+      const isBuiltin = cur && cur.kind === "builtin";
+      /* 内置曲没有时间轴：别拿上一次真实曲的 duration 画一条假进度 */
+      const d = (!isBuiltin && AUDIO.el && isFinite(AUDIO.el.duration)) ? AUDIO.el.duration : 0;
+      const c = AUDIO.el ? AUDIO.el.currentTime : 0;
+      const canSeek = !isBuiltin && d > 0;
+      const seekVal = AUDIO.seeking ? AUDIO.seekPct : (d > 0 ? Math.round(c / d * 1000) : 0);
+
       let h = `<div class="audio-panel"><div class="audio-state">${state}</div>`;
-      h += `<div class="audio-controls"><button class="btn" onclick="audioToggle()">${AUDIO.playing ? "⏸ 暂停" : "▶ 播放"}</button>`;
-      h += `<span class="audio-vol">音量 <input type="range" id="audioVol" min="0" max="100" value="${Math.round(AUDIO.volume * 100)}" oninput="audioSetVolume(this.value/100)"><b id="audioVolVal">${Math.round(AUDIO.volume * 100)}%</b></span></div>`;
-      h += `<div class="audio-tracks">`;
-      AUDIO_TRACKS.forEach(t => {
-        const on = (AUDIO.source === "builtin" && t.id === AUDIO.track) ? " on" : "";
-        h += `<button class="audio-track${on}" onclick="audioPlay('${t.id}')"><b>${on ? "♪ " : ""}${TZ(t.n)}</b><small>${TZ(t.tag)}</small></button>`;
+
+      /* 播放控制 + 可拖进度条 */
+      h += `<div class="audio-controls">
+        <button class="btn" onclick="audioPrev()">⏮ 上一首</button>
+        <button class="btn" onclick="audioToggle()">${AUDIO.playing ? "⏸ 暂停" : "▶ 播放"}</button>
+        <button class="btn" onclick="audioNext(false)">⏭ 下一首</button>
+        <span class="audio-vol">音量 <input type="range" id="audioVol" min="0" max="100" value="${Math.round(AUDIO.volume * 100)}" oninput="audioSetVolume(this.value/100)"><b id="audioVolVal">${Math.round(AUDIO.volume * 100)}%</b></span>
+      </div>`;
+      h += `<div class="audio-seek"><span id="audioCur">${canSeek ? (AUDIO.seeking ? audioFmt(AUDIO.seekPct / 1000 * d) : audioFmt(c)) : "0:00"}</span>
+        <input type="range" id="audioSeek" min="0" max="1000" value="${seekVal}" ${canSeek ? "" : "disabled"}
+               onpointerdown="audioSeekStart()" oninput="audioSeekPreview(this.value)"
+               onchange="audioSeekEnd(this.value)" onpointerup="audioSeekEnd(this.value)"
+               onblur="audioSeekEnd(this.value)" aria-label="听歌进度">
+        <span id="audioDur">${canSeek ? audioFmt(d) : (isBuiltin ? "实时循环" : "--:--")}</span></div>`;
+      h += `<div class="audio-note">${isBuiltin
+        ? "内置备用是浏览器实时合成的短循环，没有时间轴，进度条用不了。想拖进度请选曲库或导入的音乐。"
+        : "按住拖到想听的地方，松手才跳过去；拖动时不会反复卡一下。"}</div>`;
+
+      /* 循环模式 */
+      h += `<div class="audio-orders"><span class="audio-h">循环</span>
+        <button class="btn mini${AUDIO.order === "loop" ? " on" : ""}" onclick="audioSetOrder('loop')">🔁 顺序循环</button>
+        <button class="btn mini${AUDIO.order === "one" ? " on" : ""}" onclick="audioSetOrder('one')">🔂 单曲</button>
+        <button class="btn mini${AUDIO.order === "random" ? " on" : ""}" onclick="audioSetOrder('random')">🔀 随机</button></div>`;
+
+      /* 歌单 */
+      h += `<div class="audio-h">🎶 我的歌单（${AUDIO.queue.length} 首）
+        <button class="btn mini" onclick="audioQueueAddAll()">全部加入</button>
+        <button class="btn mini" onclick="audioQueueClear()">清空</button></div>`;
+      if (!AUDIO.queue.length) {
+        h += `<div class="audio-empty">歌单空着。去下面「曲库」点 +，或者导入本地音乐。</div>`;
+      } else {
+        h += `<div class="audio-queue">`;
+        AUDIO.queue.forEach((id, i) => {
+          const e = audioEntry(id); if (!e) return;
+          const on = id === AUDIO.curId ? " on" : "";
+          h += `<div class="audio-qrow${on}" draggable="true"
+              ondragstart="audioDragStart(event,${i})" ondragover="audioDragOver(event)" ondrop="audioDrop(event,${i})">
+            <span class="audio-qnum">${i + 1}</span>
+            <span class="audio-qname" onclick="audioPlayEntry('${id}')">${on ? "♪ " : ""}${TZ(e.n)}<small>${TZ(e.by)}</small></span>
+            <button class="mini-btn" title="上移" onclick="audioQueueMove(${i},-1)">↑</button>
+            <button class="mini-btn" title="下移" onclick="audioQueueMove(${i},1)">↓</button>
+            <button class="mini-btn" title="移出歌单" onclick="audioQueueRemove(${i})">×</button></div>`;
+        });
+        h += `</div><div class="audio-note">可以直接拖动某一行调整顺序；点名字立刻播放。</div>`;
+      }
+
+      /* 曲库三组 */
+      const groups = [
+        ["📀 曲库（仓库里的音乐）", audioLibEntries()],
+        ["📂 我导入的（本次会话有效）", audioFileEntries()],
+        ["🎛 内置备用（浏览器实时合成）", audioBuiltinEntries()]
+      ];
+      groups.forEach(([title, list]) => {
+        h += `<div class="audio-h">${title}（${list.length}）</div>`;
+        if (!list.length) {
+          h += `<div class="audio-empty">${title.indexOf("曲库") >= 0
+            ? "曲库还是空的：把音频放到 <code>assets/music/</code>，在 <code>js/21b-audio-tracks.js</code> 里加一行，刷新就有。"
+            : "还没有。"}</div>`;
+        } else {
+          h += `<div class="audio-tracks">`;
+          list.forEach(e => {
+            const inQ = AUDIO.queue.indexOf(e.id) >= 0;
+            h += `<div class="audio-track${e.id === AUDIO.curId ? " on" : ""}">
+              <b onclick="audioPlayEntry('${e.id}')">${TZ(e.n)}</b><small>${TZ(e.by)}</small>
+              <div class="audio-track-btns"><button class="mini-btn" onclick="audioPlayEntry('${e.id}')">▶ 播放</button>
+              <button class="mini-btn" onclick="audioQueueAdd('${e.id}')">${inQ ? "+ 再加一首" : "+ 加入歌单"}</button></div></div>`;
+          });
+          h += `</div>`;
+        }
       });
-      h += `</div>`;
-      h += `<div class="audio-import"><label class="btn" style="cursor:pointer">📂 导入本地音乐<input type="file" id="audioFile" accept="audio/*" style="display:none"></label>`;
-      h += `<span style="color:var(--dim);font-size:.78rem">支持 mp3 / ogg / wav / m4a 等浏览器能解码的格式；文件不会上传，只在本次会话内播放。</span></div>`;
-      if (AUDIO.fileName) h += `<div class="create-note">已导入：${TZ(AUDIO.fileName)}　<button class="mini-btn" onclick="audioPlayFileAgain()">再播一次</button></div>`;
-      h += `<div class="create-note">内置曲目由浏览器实时合成，不加载任何外部文件，离线双击也能播。浏览器要求先点一下才允许出声，所以每次打开页面默认是暂停。</div></div>`;
+
+      h += `<div class="audio-import"><label class="btn" style="cursor:pointer">📂 导入本地音乐<input type="file" id="audioFile" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,.webm,.mp4" multiple style="display:none"></label>
+        <span class="audio-note">支持 MP3 / M4A / AAC / OGG / Opus / WAV / FLAC / WebM 等；可以一次选多首，自动排进歌单。文件不会上传，只在本次会话内播放。</span></div>`;
+      h += `<div class="audio-fmt">🔎 当前浏览器格式自检：${audioFormatReport()}</div>`;
+      h += `<div class="create-note">曲库曲目是仓库里的文件（当前 21 首 M4A / AAC），双击打开也能播；
+        主格式放不了会自动试 <code>alt</code> 备用源。改 <code>js/21b-audio-tracks.js</code> 刷新即生效。
+        浏览器要求先点一下才允许出声，所以每次打开页面默认暂停。</div></div>`;
       return h;
     }
 
-    function audioPlayFileAgain() {
-      if (!AUDIO.fileEl) return;
-      AUDIO.source = "file";
-      AUDIO.fileEl.currentTime = 0;
-      AUDIO.fileEl.volume = AUDIO.volume;
-      AUDIO.fileEl.play().catch(() => {});
-      AUDIO.playing = true;
-      audioStopTimers();
-      audioPanelRefresh();
-    }
-
-    /* 只替换正文、不重开弹窗 —— 避免每次点曲目都把弹窗关掉 */
+    /* 只替换正文、不重开弹窗 */
     function audioPanelRefresh() {
+      if (AUDIO.seeking) return;           /* ★ 正在拖进度条时不许整体重建 DOM */
       const body = document.getElementById("modalBody");
       if (!body) return;
       body.innerHTML = audioPanelHtml();
       const f = document.getElementById("audioFile");
-      if (f) f.onchange = e => {if (e.target.files && e.target.files[0]) audioPlayFile(e.target.files[0]);};
+      if (f) f.onchange = e => {if (e.target.files && e.target.files.length) audioImportFiles(e.target.files);};
     }
 
     function openAudioPanel() {
       audioLoad();
-      /* 直接走 showModal 而不是 showPopup：面板自己带完整内容，
-       * 需要显式标 feedback:false，否则点「关闭」会弹一个空的
-       * 「这一下的结果」窗（showPopup 的 meta 不传这个字段）。 */
+      /* feedback:false —— 面板里每个按钮都是纯操作，不该再弹「这一下的结果」 */
       if (typeof showModal === "function") {
         showModal("🎵 背景音乐", audioPanelHtml(), [{t: "关闭", fn: () => {}}],
           null, false, false, {kind: "free", badge: "🎵 背景音乐", feedback: false});
         const f = document.getElementById("audioFile");
-        if (f) f.onchange = e => {if (e.target.files && e.target.files[0]) audioPlayFile(e.target.files[0]);};
+        if (f) f.onchange = e => {if (e.target.files && e.target.files.length) audioImportFiles(e.target.files);};
       }
     }
 
-    /* 启动时不自动播放（浏览器策略），只读回曲目与音量 */
+    /* 启动时不自动播放（浏览器策略），只读回歌单与音量 */
     audioLoad();
 
 </script>

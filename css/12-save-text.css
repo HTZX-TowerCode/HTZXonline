@@ -1,0 +1,49 @@
+/* ==================================================================
+ * v1.5.7 · 微信提示条 / 文字版存档面板
+ * 只吃主题变量，不加模糊与无限动画（性能红线）
+ * ================================================================== */
+
+.wechat-warn {
+  width: 100%;
+  box-sizing: border-box;
+  padding: .55rem .8rem;
+  margin: 0 0 .6rem;
+  border: 1px solid var(--red, #e08a8a);
+  border-left: 3px solid var(--red, #e08a8a);
+  border-radius: 10px;
+  background: rgba(190, 80, 80, .12);
+  color: var(--fg, #f0ecf5);
+  font-size: .84rem;
+  line-height: 1.62;
+}
+.wechat-warn.hidden { display: none; }
+.wechat-warn b { color: var(--red, #f0a0a0); }
+
+.st-panel { display: flex; flex-direction: column; gap: 9px; font-size: .86rem; }
+.st-warn {
+  padding: 7px 10px; border-radius: 8px; line-height: 1.65;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .05);
+  color: var(--dim); font-size: .82rem;
+}
+.st-warn b { color: var(--gold); }
+.st-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.st-row .btn { margin: 0; padding: 5px 10px; font-size: .82rem; }
+.st-pass { color: var(--dim); font-size: .8rem; }
+.st-pass input {
+  flex: 1 1 150px; min-width: 110px; padding: 5px 8px; font-size: .82rem;
+  border-radius: 7px; border: 1px solid var(--line);
+  background: rgba(0, 0, 0, .22); color: var(--fg, #f0ecf5);
+}
+#stText {
+  width: 100%; box-sizing: border-box; min-height: 130px; max-height: 30vh;
+  resize: vertical; padding: 8px 10px; border-radius: 9px;
+  border: 1px solid var(--line); background: rgba(0, 0, 0, .26);
+  color: var(--fg, #f0ecf5); font-family: ui-monospace, Consolas, monospace;
+  font-size: .74rem; line-height: 1.5; word-break: break-all;
+}
+.st-msg { color: var(--green); font-size: .8rem; line-height: 1.55; min-height: 1.5em; }
+
+@media (max-height: 720px) {
+  #stText { min-height: 90px; max-height: 22vh; }
+  .st-panel { gap: 6px; }
+}

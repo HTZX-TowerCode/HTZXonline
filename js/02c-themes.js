@@ -751,6 +751,10 @@
         const map = {btnGuide: "menu.guide", btnChangelog: "menu.changelog", btnCredits: "menu.credits"};
         el.textContent = L(map[id]);
       });
+      /* 留言板：主菜单按自然周换一句。boardRender 内部有 key 去重，
+       * 反复切主题 / 开关弹窗不会重写 DOM。 */
+      if (typeof boardRender === "function") boardRender();
+      if (typeof stRenderWarn === "function") stRenderWarn();
     }
 
     /* 游戏内也能换主题（顶栏 🎨 按钮） */

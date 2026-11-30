@@ -243,6 +243,9 @@
         const el = document.getElementById(id);
         if (el) {el.disabled = popupBusy; el.classList.toggle("busy-lock", popupBusy);}
       });
+      /* 留言板：游戏内按 S.week 换一句。同一个 seed+week 内部直接 return，
+       * 不会给 renderHUD 增加重绘开销（性能红线）。 */
+      if (typeof boardRender === "function") boardRender();
       setTimeout(ensureActionPanel, 0);
     }
 
@@ -253,8 +256,9 @@
         if (d && d.__future) {
           /* v1.5 A 批：来自更新版本的档只读不写。这里绝不能碰
            * d.ach / d.zhongkao 等字段 —— 新版本的结构我们不知道。 */
+          /* 未来版本档：只读不写，给导出备份，不给导入（不许绕过保护） */
           el.innerHTML = `<div class="info"><b>${L("save.slot", i + 1)} · ${d.name || L("save.anon")}</b><br><span style='color:var(--red)'>${L("save.future", d.__future)}</span></div>
-      <div><button class="btn" onclick="delSave(${i})">${L("save.delete")}</button></div>`;
+      <div><button class="btn tiny" onclick="openSlotExport(${i})">📤 导出</button><button class="btn" onclick="delSave(${i})">${L("save.delete")}</button></div>`;
         } else if (d) {
           // 自动存档时记下是哪一周，主菜单能显示"已存到第 N 周"，玩家知道进度被记住了
           const autoTag = (d.auto && d.autoWeek != null) ? ` · <span style='color:var(--green)'>${L("save.auto")} ${L("hud.week", d.autoWeek)}</span>` : "";
@@ -262,9 +266,10 @@
           const migrated = d.migratedFrom ? `<span style='color:var(--dim)'>${L("save.migrated", d.migratedFrom)}</span> · ` : "";
           const achN = Array.isArray(d.ach) ? d.ach.length : 0;
           el.innerHTML = `<div class="info"><b>${L("save.slot", i + 1)} · ${d.name || L("save.anon")}(${genderName(d.gender)})</b> · ${L("grade." + (Math.min(2, Math.floor(d.term / 2)) + 1))} ${L("hud.week", d.week)}${d.over ? ` · <span style='color:var(--red)'>${L("save.over")}</span>` : ""}${autoTag}<br>${suspect}${migrated}${L("save.info", d.zhongkao < 0 ? "—" : d.zhongkao, achN, d.time)}</div>
-      <div><button class="btn green" onclick="resumeGame(${i})">${L("save.resume")}</button><button class="btn" onclick="if(confirm('${L("save.confirmOver")}'))newGameAt(${i})">${L("save.restart")}</button><button class="btn" onclick="delSave(${i})">${L("save.delete")}</button></div>`;
+      <div><button class="btn green" onclick="resumeGame(${i})">${L("save.resume")}</button><button class="btn" onclick="if(confirm('${L("save.confirmOver")}'))newGameAt(${i})">${L("save.restart")}</button><button class="btn" onclick="delSave(${i})">${L("save.delete")}</button><button class="btn tiny" onclick="openSlotExport(${i})">📤 导出</button><button class="btn tiny" onclick="openSlotImport(${i})">📥 导入</button></div>`;
         } else {
-          el.innerHTML = `<div class="info"><b>${L("save.slot", i + 1)}</b> · ${L("save.empty")}</div><div><button class="btn primary" onclick="newGameAt(${i})">${L("save.new")}</button></div>`;
+          /* 空槽也要能导入 —— 换设备 / 清缓存后正是从空槽把存档放回来 */
+          el.innerHTML = `<div class="info"><b>${L("save.slot", i + 1)}</b> · ${L("save.empty")}</div><div><button class="btn primary" onclick="newGameAt(${i})">${L("save.new")}</button><button class="btn tiny" onclick="openSlotImport(${i})">📥 导入</button></div>`;
         }
         box.appendChild(el);
       });

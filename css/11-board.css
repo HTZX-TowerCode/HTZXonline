@@ -1,0 +1,122 @@
+/* ==================================================================
+ * 留言板 · 主菜单存档上方 / 游戏内每周行动上方
+ * ------------------------------------------------------------------
+ * 只吃主题变量，不写死颜色 —— 九套主题（含四季）自动适配。
+ * 句子都短，一行放不下就自然折行；矮屏不设固定高度，不会被切掉。
+ * 性能红线：不加 backdrop-filter、不加无限动画、不加阴影模糊。
+ * ================================================================== */
+
+.board-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem .6rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: .55rem .8rem;
+  margin: 0 0 .6rem;
+  border: 1px solid var(--line, rgba(255, 255, 255, .16));
+  border-left: 3px solid var(--accent, #b99ad6);
+  border-radius: 10px;
+  background: var(--panel2, rgba(255, 255, 255, .055));
+  line-height: 1.6;
+  font-size: .88rem;
+}
+
+.board-tag {
+  flex: none;
+  color: var(--accent, #b99ad6);
+  font-size: .76rem;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.board-text {
+  flex: 1 1 12em;
+  min-width: 0;
+  color: var(--fg, #f0ecf5);
+  overflow-wrap: anywhere;
+}
+
+.board-by {
+  flex: none;
+  margin-left: auto;
+  color: var(--dim, #a49caf);
+  font-size: .72rem;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.board-by::before { content: "—— "; }
+
+/* ------------------------------------------------------------------
+ * 长句（同学投稿里的短诗 / 长诗）：一个字都不截
+ * ------------------------------------------------------------------
+ * 正文独占整行、允许折行；超长时这一块自己上下滚，内容仍完整。
+ * 不用 text-overflow:ellipsis，也不设 white-space:nowrap。
+ * ------------------------------------------------------------------ */
+.board-bar.board-long { align-items: flex-start; }
+.board-bar.board-long .board-tag { order: 1; }
+.board-bar.board-long .board-by { order: 2; margin-left: auto; }
+.board-bar.board-long .board-text {
+  order: 3;
+  flex: 1 1 100%;
+  font-size: .84rem;
+  line-height: 1.62;
+  max-height: min(24vh, 170px);
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+/* 长句出现时，日志区让出高度，行动面板不能被顶出视口 */
+.maincol:has(#boardBarGame.board-long) { grid-template-rows: minmax(0, 1fr) auto auto; }
+.maincol:has(#boardBarGame.board-long) .log { min-height: 40px; max-height: 16vh; }
+
+/* 游戏内那条贴在行动面板上，间距收紧一点 */
+#boardBarGame { margin-bottom: .45rem; }
+
+/* ★ .maincol 原本是两行（日志 1fr / 行动 auto）。加了留言板就有三个子元素，
+ * 不显式写三行的话，第三个会落进隐式 auto 行，还多吃一个 8px gap ——
+ * 矮屏（1024×640 / 1280×720）上正好把行动面板顶出视口 47px / 11px。
+ * 这里在后加载的 11-board.css 里覆盖，不动 02-components.css 的旧布局。 */
+.maincol:has(#boardBarGame) { grid-template-rows: 1fr auto auto; }
+
+/* 手机竖屏：标签和出处挤同一行，句子独占下一行。
+ * 不这么排会变成「标签 / 句子 / 出处」三行，栏高 69px 太厚。 */
+@media (max-width: 620px) {
+  .board-bar { font-size: .82rem; padding: .5rem .65rem; }
+  .board-tag { order: 1; }
+  .board-by { order: 2; margin-left: auto; }
+  .board-text { order: 3; flex-basis: 100%; }
+}
+
+/* 矮屏（≤720）：把留言板多占的高度从别处省回来，保证整页不出现纵向溢出。
+ * 省法：gap 8→4（两处共 8px）、板高 29→约 20px、去掉下边距 6px、
+ * 日志最小高度 120→84（日志自己内部滚，本来就是滚动区）。合计约 55px。
+ * 别用「整页允许滚动」糊过去 —— 十档回归会拦下来。 */
+@media (max-height: 720px) {
+  .maincol:has(#boardBarGame) { gap: 4px; }
+  .maincol:has(#boardBarGame) .log { min-height: 84px; max-height: 30vh; }
+  #boardBarGame {
+    padding: 2px 8px;
+    margin: 0;
+    font-size: .74rem;
+    line-height: 1.3;
+  }
+  #boardBarGame .board-text { font-size: .78rem; }
+  #boardBarGame .board-by { font-size: .68rem; }
+  #boardBarMenu { padding: 3px 8px; margin-bottom: .35rem; line-height: 1.35; }
+  .maincol:has(#boardBarGame.board-long) .log { min-height: 0; max-height: 8vh; }
+  #boardBarGame.board-long .board-text { max-height: 8vh; font-size: .72rem; line-height: 1.35; }
+  #boardBarGame.board-long { padding: 2px 8px; margin-bottom: 0; }
+}
+
+@media (max-height: 680px) {
+  .board-bar { line-height: 1.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-bar { transition: none; }
+}

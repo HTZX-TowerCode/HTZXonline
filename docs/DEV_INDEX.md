@@ -215,3 +215,57 @@ node tools/make-single.js          → game.html 重新生成
 `index.html` 与 `tools/check-content.js` 的 `DATA_FILES` 两处都要同步加一行，
 `make-single.js` 不用改（按 `index.html` 的顺序自动内联）。
 体检新增：重复题干报错、每科每年级 ≥15 道、总数 ≥450、挂载顺序检查。
+
+**v1.5.6 留言板**：唯一文案源文件 `js/00d-board.js`（`index.html` 直接 `<script src>` 加载，
+改完刷新即生效、push 回 GitHub 即生效，**不要跑 sync-docs / 不要改成 .md + fetch**）。
+样式 `css/11-board.css`；渲染挂点在 `02c-themes.js` 的 `renderStartExtras()` 与 `17-ui.js` 的 `renderHUD()`。
+种子与洗牌见 `boardSeed()` / `boardDeck()` / `boardPick()`；守卫 `checkBoard()`。
+**首次上传 GitHub 必须连 `index.html` 一起传**（线上 index.html 落后于 js），之后只传 00d 一个文件。
+模板见 `content/templates.md` 模板 22，详见 `HANDOVER.md` §5.26。
+
+**v1.5.7**：音乐曲库源文件 `js/21b-audio-tracks.js`（曲库为空，仓库 `tmp-rubbish` 只有 README；
+维护者放 mp3 到 `assets/music/` 并在数组加一行即生效），播放器 `js/21-audio.js`。
+文字存档 `js/18c-save-text.js`（逐行 CRC 容错 / 微信 UA 提示），面板 `css/12-save-text.css`。
+留言板 `BOARD_CLASSMATE` 现有 5 条，调度改成五周窗口保底，长句 `.board-long` 完整显示。
+守卫 `checkAudioV157()` / `checkSaveText()` / `checkBoard()` 已加特异性检查。
+详见 `HANDOVER.md` §5.28（含首次上传 GitHub 的最小文件清单）。
+
+**v1.5.8 曲库实装**：`assets/music/t01~t21.m4a`（21 首 M4A/AAC，48 MB，原名写在 `n`，
+对照表 `tracklist.json`）；`js/21b-audio-tracks.js` 21 行清单；`js/21-audio.js` 加
+`AUDIO_FORMATS`(14 种) / `audioCanPlay` / `audioPickSrc` / `alt` 自动回退 / 导入双判断 /
+`audioFormatReport()` 格式自检。`tools/make-audio-fallback.sh` 可批量生成 MP3 回退。
+⚠️ `game.html` 不内嵌音频，单独分发要连 `assets/music/` 一起发。详见 `HANDOVER.md` §5.29。
+
+**v1.5.9 主菜单轮换**：`js/00d-board.js` 加 `BOARD_MENU_MS=20000` /
+`boardMenuStep()`（sessionStorage 刷新计数 + 绝对时间片）/ `boardPickMenu()`（整池洗牌，
+不带五周保底）/ 2 秒定时器（仅主菜单可见时）。`boardRender()` 里主菜单走新函数，
+游戏内仍是 `boardPick(lines, boardSeed(), S.week)`。Node 求值安全靠 `typeof window` 守卫。
+详见 `HANDOVER.md` §5.30。
+
+**v1.6.0**：进度条重做（`js/21-audio.js` 的 `AUDIO.seeking` / `audioSeekStart/Preview/End/To`，
+拖动只预览、松手才跳；内置曲禁用）；`BOARD_TIPS` 扩到 80 条（池 157 句）；
+`docs/changelog.md` 改「最新在上 + 旧版原样在下」两段式，版本头 `内测1.6.0 公测1.0.2`。
+守卫 `checkAudioV157()` 加进度条拦截、`checkChangelogV160()` 查两段式。
+详见 `HANDOVER.md` §5.31。
+
+**v1.6.1**：`docs/changelog.md` 最新块精简成 2 条（旧版 10 条逐字不动）；
+`BOARD_TIPS` 80 → 54 条、池 157 → 131 句（删重复 + 全改口语）；
+`js/00c-messages.js` 加 `msg-002` 开发部来信（标题「泥嚎，我们需要你的投稿」，含投稿邮箱，别润色）。
+守卫：日志 12 条 + 两条抽查、提示 ≤60 条、新信三处抽查。详见 `HANDOVER.md` §5.32。
+
+**v1.6.2 按槽位存档**：`js/18c-save-text.js` 新增 `HTZX-SAVE-1S` 单槽格式与
+`stBuildSlotText / stParseSlotText / stImportSlotText / openSlotExport / openSlotImport`；
+`stImportSlotText()` 只改 `loadSaves()[slot]` 一个下标。`js/17-ui.js` 的 `renderSlots()`
+三分支加按钮，`.btn.tiny` 在 `css/02-components.css`。整份 `HTZX-SAVE-1` 保留在「📤 整份备份」。
+守卫查三分支按钮与「不许整份覆盖」。详见 `HANDOVER.md` §5.34。
+
+**v1.6.3 存档容错**：`js/18c-save-text.js` 的 `stRows()` 按 `M|/F|` 数据行标记切行，
+**不依赖换行**；`stParseText` / `stParseSlotText` 都走它。整份面板新增 `stWholeImportSlot(i)`
+让玩家选槽；覆盖确认改成 `stNeedArm()` 两段式按钮，不用原生 `confirm`。
+守卫禁止再把 `split(/\r?\n/)` / `lines[0]` 加回来。详见 `HANDOVER.md` §5.35。
+
+**v1.6.4 智能导入**：`js/18c-save-text.js` 的 `stSmartImport()` 是唯一玩家入口核心，
+`stImportText()`（整份面板）/ `stImportSlotText()`（槽位面板，带 `singleOnly`）都调它；
+成功后统一 `stShowResult()` 弹结果窗。不强制 magic、按实际有数据的槽数判断格式、
+只写涉及的槽、一次点击完成。`stParseText()` / `stParseSlotText()` 降级为严格解析备用。
+复现样本 `tools/fixtures/player-save-flat.txt`，回归 `verify_save_import.js`。详见 `HANDOVER.md` §5.35。

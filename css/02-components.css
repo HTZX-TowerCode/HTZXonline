@@ -54,6 +54,13 @@
       border-color: var(--purple)
     }
 
+    /* v1.6.2 槽位卡片上的单槽导入/导出：按钮多，缩小一点免得挤成两行 */
+    .btn.tiny {
+      padding: 4px 9px;
+      font-size: .78rem;
+      margin: 3px
+    }
+
     .btn.primary {
       background: linear-gradient(135deg, var(--brand-lite), var(--brand));
       border: none;

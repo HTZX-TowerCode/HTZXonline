@@ -453,6 +453,19 @@ END.forEach((e, i) => {if (!e.n || !e.c) errors.push(`第 ${i + 1} 个结局缺�
     const body = start >= 0 ? src.slice(start, end > 0 ? end : src.length) : "";
     const ids = [...body.matchAll(/\bid:\s*"([^"]+)"/g)].map(m => m[1]);
     console.log(`共载入 ${ids.length} 条消息`);
+    /* 开发部第二封信（投稿邮箱）是维护者亲自写的，别被误删或润色。
+     * 2026-11-30 晚维护者重写了一次：标题改「泥嚎，我们需要你的投稿」、
+     * 开头改「泥嚎！」、并补齐上一版漏掉的「有同学的签名与留言」。 */
+    if (!/msg-002/.test(body)) errors.push("缺 msg-002 开发部来信（维护者指定的投稿号召）");
+    if (!/HTZX-TowerCode@163\.com/.test(body)) errors.push("开发部来信里缺投稿邮箱 HTZX-TowerCode@163.com");
+    if (!/泥嚎，我们需要你的投稿/.test(body)) errors.push("第二封信标题应是「泥嚎，我们需要你的投稿」");
+    if (!/泥嚎！这里是红塔中学online的开发部/.test(body))
+      errors.push("第二封信开头「泥嚎！」被改掉了 —— 那是维护者要的口吻，别润色成 AI 腔");
+    if (/你嚎/.test(body)) errors.push("还留着旧版「你嚎」—— 维护者已重写成「泥嚎」");
+    if (!/里面有同学的签名与留言/.test(body))
+      errors.push("第二封信又把「有同学的签名与留言」漏了（上一版写成「里面。」，话没说完）");
+    if (/你们应该不难发现里面。"/.test(body))
+      errors.push("第二封信仍是上一版那句没说完的「你们应该不难发现里面。」");
     const seen = {};
     ids.forEach(id => {
       if (seen[id]) errors.push(`消息 id「${id}」重复了，每条消息 id 必须唯一`);
@@ -1126,6 +1139,335 @@ function checkSaveFramework() {
   if (!errors.length) oks.push("存档兼容：迁移表 / 校验和 / 未来档只读 / 边界净化 / 统一扣钱 / README 口径 ✅");
 }
 
+/* ==================================================================
+ * v1.5.6 守卫：留言板（改完 js/00d-board.js 刷新即生效）
+ * ------------------------------------------------------------------
+ * 关键约束：文案必须是 index.html 直接 <script src> 加载的 .js，
+ * 不能改成 .md / .txt + fetch —— 双击打开（file://）会被 CORS 拦掉，
+ * 「改完刷新即生效」就不成立了。
+ * ================================================================== */
+function checkBoard() {
+  const bad = [];
+  const fp = path.join(ROOT, "js", "00d-board.js");
+  if (!fs.existsSync(fp)) {errors.push("缺 js/00d-board.js（留言板文案源文件）"); return;}
+  const src = fs.readFileSync(fp, "utf8");
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const css = path.join(ROOT, "css", "11-board.css");
+
+  if (!/<script src="js\/00d-board\.js"><\/script>/.test(html))
+    bad.push("index.html 没引用 js/00d-board.js —— 改完文案不会生效");
+  if (!/href="css\/11-board\.css"/.test(html))
+    bad.push("index.html 没引用 css/11-board.css");
+  if (!fs.existsSync(css)) bad.push("缺 css/11-board.css");
+  else {
+    const cs = fs.readFileSync(css, "utf8");
+    if (!/max-height:\s*720px/.test(cs) || !/grid-template-rows:\s*1fr auto auto/.test(cs))
+      bad.push("11-board.css 缺矮屏压缩规则 —— 1024×640 / 1280×720 会把行动面板顶出视口（见 HANDOVER 坑 84）");
+    /* 坑 85：:has(#boardBarGame) 含 ID，长句规则必须同样带 ID 才盖得住 */
+    if (!/#boardBarGame\.board-long/.test(cs))
+      bad.push("11-board.css 长句规则没带 #boardBarGame，特异性不够，1024×640 会溢出 21px");
+  }
+  if (!/id="boardBarMenu"/.test(html) || !/id="boardBarGame"/.test(html))
+    bad.push("index.html 缺留言板容器 boardBarMenu / boardBarGame");
+  if (!/boardRender\(\)/.test(fs.readFileSync(path.join(ROOT, "js", "02c-themes.js"), "utf8")) ||
+      !/boardRender\(\)/.test(fs.readFileSync(path.join(ROOT, "js", "17-ui.js"), "utf8")))
+    bad.push("留言板没挂到主菜单 / 游戏内生命周期，切屏或换周不会刷新");
+
+  ["BOARD_TIPS", "BOARD_QUOTES", "BOARD_CLASSMATE"].forEach(k => {
+    if (!new RegExp("const " + k + "\\s*=\\s*\\[").test(src)) bad.push("缺数组 " + k);
+  });
+  if (!/function boardPick\(/.test(src) || !/function boardDeck\(/.test(src))
+    bad.push("缺确定性洗牌 / 选句逻辑（不能用 Math.random，刷新会跳句子）");
+  const codeOnly = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
+  if (/Math\.random\(/.test(codeOnly)) bad.push("留言板用了 Math.random —— 刷新 / 读档会换句子");
+  if (!/function boardSeed\(/.test(src)) bad.push("缺存档种子，不同存档会撞同一串句子");
+  /* 防复发：三个数组最后一行必须带尾逗号。否则维护者「在最后加一句」
+   * 会写出 `旧句` 紧跟 `新句,` 的语法错误，整个 js 加载失败、留言板全空。 */
+  ["BOARD_TIPS", "BOARD_QUOTES"].forEach(k => {
+    const st = src.indexOf("const " + k), en = src.indexOf("];", st);
+    if (st >= 0 && en > st && src.slice(st, en).trimEnd().slice(-1) !== ",")
+      bad.push(k + " 最后一行没尾逗号，往下加一句会把文件写坏");
+  });
+  if (!/boardRender\(force\)/.test(src)) bad.push("缺 boardRender 入口");
+  /* v1.5.9：主菜单「过段时间 / 刷新」自动换一句，游戏内仍按周 */
+  if (!/BOARD_MENU_MS\s*=\s*\d+/.test(src)) bad.push("缺主菜单轮换间隔 BOARD_MENU_MS");
+  if (!/function boardMenuStep\(/.test(src) || !/function boardPickMenu\(/.test(src))
+    bad.push("缺主菜单时间片 / 整池洗牌取句");
+  if (!/BOARD_MENU_SESSION_STEP\s*\+\s*Math\.floor\(Date\.now\(\)/.test(src))
+    bad.push("主菜单没把「刷新次数 + 时间片」相加，刷新或定时会有一个不生效");
+  if (!/sessionStorage/.test(src)) bad.push("缺刷新计数（sessionStorage），刷新后不会换句");
+  if (!/setInterval\(/.test(src)) bad.push("缺主菜单自动轮换定时器");
+  if (!/document\.hidden/.test(src) || !/startScreen/.test(src))
+    bad.push("定时器没限制「只在主菜单可见时跑」，进游戏会白耗");
+  const renderPart = src.slice(src.indexOf("function boardRender"));
+  if (!/boardPickMenu\(lines, seed, menuStep\)/.test(renderPart))
+    bad.push("boardRender 里主菜单没走 boardPickMenu");
+  if (!/boardPick\(lines, seed, pos\)/.test(renderPart))
+    bad.push("boardRender 里游戏内没保持按周取句（boardPick / pos）");
+  if (/boardMenuWeek\(\)/.test(renderPart)) bad.push("主菜单还在用自然周，刷新不会换句");
+  /* v1.5.7：维护者要求每五周至少一次同学留言；长诗要完整不截断。 */
+  if (!/mate-anchor|每五周至少/.test(src)) bad.push("缺「每五周至少一次同学留言」调度");
+  if (!/board-long/.test(src) || !/board-long/.test(fs.readFileSync(css, "utf8")))
+    bad.push("长句完整显示的类 board-long 缺了（JS 或 CSS）");
+  /* 全角逗号做对象分隔会让整个 js 加载失败、留言板全空（维护者投稿踩过 4 处） */
+  if (/"，\s*by\s*:/.test(src)) bad.push("文案里有全角逗号当对象分隔符：把 「，by」 改成 「, by」");
+  ["BOARD_TIPS", "BOARD_QUOTES", "BOARD_CLASSMATE"].forEach(k => {
+    const st = src.indexOf("const " + k), en = src.indexOf("];", st);
+    if (st >= 0 && en > st && /，\s*by\s*:/.test(src.slice(st, en)))
+      bad.push(k + " 里有全角逗号分隔，会导致 SyntaxError");
+  });
+
+  let tips = [], quotes = [], mates = [], all = [];
+  try {
+    /* 整个文件顶层只有 const 声明和 function 声明，没有立即执行的语句，
+     * 直接求值最稳 —— 按注释里的 marker 切会切在块注释中间，语法炸。 */
+    const fn = new Function(src + "\nreturn {tips:BOARD_TIPS, quotes:BOARD_QUOTES, mates:BOARD_CLASSMATE};");
+    const got = fn();
+    tips = got.tips || []; quotes = got.quotes || []; mates = got.mates || [];
+    all = tips.concat(quotes, mates);
+  } catch (e) {bad.push("00d-board.js 数组段解析失败：" + e.message);}
+
+  if (all.length < 120)
+    bad.push(`留言板只有 ${all.length} 句，不到 120 周会开始重复（当前要求 ≥120）`);
+  /* v1.6.1：维护者嫌提示太多、干句没人味。删重 + 全改口语后是 54 条，
+   * 设个上限防以后又一条条堆回去；下限 43 由 all.length>=120 保证。 */
+  if (tips.length > 60)
+    bad.push(`玩法提示 ${tips.length} 条，又堆多了（维护者要求精简，当前 54 条，上限 60）`);
+  const seen = {}, dup = [];
+  const text = x => (typeof x === "string") ? x : String((x && x.t) || "");
+  all.forEach(x => {const t = text(x).trim(); if (!t) bad.push("有空白句子"); if (seen[t]) dup.push(t); seen[t] = 1;});
+  if (dup.length) bad.push("句子重复：" + dup.slice(0, 3).join(" / "));
+  /* 玩法提示与诗句保持 ≤42 字；同学投稿按维护者要求允许长诗完整显示。 */
+  if (tips.concat(quotes).some(x => text(x).length > 42)) bad.push("提示 / 诗句有超过 42 字的，留言板要短");
+  if (mates.some(x => text(x).length > 400)) bad.push("同学投稿超过 400 字，太长会撑破面板");
+  quotes.forEach(x => {if (!x || typeof x !== "object" || !x.by) bad.push("诗句没标出处：" + text(x).slice(0, 12));});
+  const bannedAi = /值得注意的是|反过来也成立|总而言之|值得一提|愿你|让我们|在这个|不是.*而是|所谓|时光荏苒|每一段|都算数/;
+  tips.concat(mates).forEach(x => {
+    const t = text(x);
+    if (bannedAi.test(t)) bad.push("玩法提示有套话（拒绝 AI 味）：" + t.slice(0, 20));
+    if (/恋爱|早恋|悸动|情书|心上人/.test(t)) bad.push("留言板出现了静态禁止字眼：" + t.slice(0, 20));
+  });
+  all.forEach(x => {if (/<[a-z]|style\s*=|\$\{/.test(text(x))) bad.push("句子里混了代码：" + text(x).slice(0, 20));});
+
+  errors.push(...bad);
+  if (!bad.length) oks.push(`留言板：${all.length} 句（同学投稿 ${mates.length} 条）· 出处齐全 · 五周保底 · 长诗完整 · 主菜单定时轮换 · 改完刷新即生效 ✅`);
+}
+
+/* ==================================================================
+ * v1.5.7 守卫：音乐曲库 / 歌单 / 文字存档
+ * ================================================================== */
+function checkAudioV157() {
+  const bad = [];
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const lib = path.join(ROOT, "js", "21b-audio-tracks.js");
+  const eng = path.join(ROOT, "js", "21-audio.js");
+  const css = path.join(ROOT, "css", "09-audio.css");
+  if (!fs.existsSync(lib)) {errors.push("缺 js/21b-audio-tracks.js（曲库清单源文件）"); return;}
+  const src = fs.readFileSync(lib, "utf8"), e = fs.readFileSync(eng, "utf8");
+  if (!/<script src="js\/21b-audio-tracks\.js"><\/script>[\s\S]{0,160}<script src="js\/21-audio\.js">/.test(html))
+    bad.push("21b 曲库清单没排在 21-audio.js 之前 —— audioLoad() 读不到曲库");
+  if (!/const AUDIO_LIBRARY\s*=\s*\[/.test(src)) bad.push("21b 缺 AUDIO_LIBRARY 数组");
+  /* 维护者往数组最后加一行会写坏文件，尾逗号必须有 */
+  const st = src.indexOf("const AUDIO_LIBRARY"), en = src.indexOf("];", st);
+  const bodyEnd = st >= 0 && en > st ? src.slice(st, en).trimEnd() : "";
+  if (bodyEnd && !bodyEnd.endsWith(","))
+    bad.push("AUDIO_LIBRARY 最后一项没尾逗号，往下加曲子会写坏文件");
+  /* v1.5.8：维护者已上传 21 首真实曲目，别让曲库被清空或文件漏传 */
+  const musicDir = path.join(ROOT, "assets", "music");
+  const m4a = fs.existsSync(musicDir) ? fs.readdirSync(musicDir).filter(f => /\.m4a$/i.test(f)) : [];
+  if (m4a.length !== 21) bad.push(`assets/music/ 应有 21 首 m4a，实际 ${m4a.length} 首（漏传音频会导致曲库点开全报错）`);
+  if (!/const AUDIO_LIBRARY[\s\S]*?file:\s*"t01\.m4a"/.test(src)) bad.push("曲库清单没以 t01.m4a 开头");
+  if (!/alt:\s*"mp3\/t01\.mp3"/.test(src)) bad.push("缺 alt 回退样例 —— 多格式回退机制没验过");
+  if (!fs.existsSync(path.join(musicDir, "mp3", "t01.mp3"))) bad.push("缺 mp3/t01.mp3 回退样例文件");
+  if (!fs.existsSync(path.join(ROOT, "tools", "make-audio-fallback.sh")))
+    bad.push("缺 tools/make-audio-fallback.sh（想要全量 MP3 回退时的一键脚本）");
+  ["audioQueueAdd", "audioQueueMove", "audioDrop", "audioSetOrder", "audioSeekTo", "audioImportFiles", "audioOnTime"].forEach(fn => {
+    if (!new RegExp("function " + fn + "\\(").test(e)) bad.push("21-audio.js 缺 " + fn);
+  });
+  if (!/type="range" id="audioSeek"/.test(e)) bad.push("缺可拖的听歌进度条 #audioSeek");
+  /* v1.5.8 多格式兼容 */
+  ["AUDIO_FORMATS", "AUDIO_IMPORT_RE", "audioCanPlay", "audioPickSrc", "audioFormatReport"].forEach(k => {
+    if (!new RegExp("(const |function )" + k + "\\b").test(e)) bad.push("21-audio.js 缺 " + k);
+  });
+  if (!/srcTry\s*<|srcs\.length\s*>\s*1/.test(e)) bad.push("缺「主源放不了自动切备用源」逻辑");
+  if (!/audioFormatReport\(\)/.test(e) || !/格式自检/.test(e)) bad.push("音乐面板缺格式自检");
+  if (!/accept="audio\/\*,\.mp3/.test(e)) bad.push("本地导入 input 的 accept 没列出多格式扩展名");
+  /* v1.6.0 进度条重做：拖时只预览、松手才真跳；别退回旧版鬼畜写法 */
+  ["audioSeekStart", "audioSeekPreview", "audioSeekEnd"].forEach(fn => {
+    if (!new RegExp("function " + fn + "\\(").test(e)) bad.push("21-audio.js 缺 " + fn + "（进度条重做）");
+  });
+  if (!/onpointerdown="audioSeekStart\(\)"/.test(e) || !/onchange="audioSeekEnd\(this\.value\)"/.test(e))
+    bad.push("进度条没绑「按下 / 松手」事件，拖动会反复 seek 抽搐");
+  if (/oninput="audioSeekTo\(this\.value\)"/.test(e))
+    bad.push("进度条还在 oninput 里直接真 seek —— 这正是鬼畜抽搐的根因");
+  if (/document\.activeElement\s*!==\s*seek/.test(e))
+    bad.push("还在用 activeElement 判断要不要回写滑块 —— 触屏/鼠标拖动时不可靠，timeupdate 会抢值");
+  if (!/if \(AUDIO\.seeking\) return/.test(e)) bad.push("timeupdate 没有「拖动中一律不碰滑块」的保护");
+  if (!/if \(AUDIO\.seeking\) return;/.test(e.slice(e.indexOf("function audioPanelRefresh"))))
+    bad.push("audioPanelRefresh 没有「拖动中不重建 DOM」的保护");
+  if (!/isBuiltin[\s\S]{0,400}seek\.disabled\s*=\s*true/.test(e))
+    bad.push("内置备用曲没禁用进度条 —— 它没有时间轴，拖了看起来像没跳");
+  if (!/\["loop", "one", "random"\]/.test(e)) bad.push("缺三种循环模式");
+  if (!/loop:\s*"one"|AUDIO\.order === "one"/.test(e)) bad.push("单曲循环没实现");
+  if (!/feedback:\s*false/.test(e)) bad.push("音乐面板没标 feedback:false，点按钮会弹空反馈窗");
+  if (!fs.existsSync(path.join(ROOT, "assets", "music", "README.md")))
+    bad.push("缺 assets/music/README.md（维护者不知道把音频放哪）");
+  if (!fs.existsSync(css)) bad.push("缺 css/09-audio.css");
+  errors.push(...bad);
+  if (!bad.length) oks.push(`音乐：${m4a.length} 首真实曲目 · M4A/MP3 自动回退 · 14 种格式表 · 歌单三种循环 · 可拖进度条 ✅`);
+}
+
+function checkSaveText() {
+  const bad = [];
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const fp = path.join(ROOT, "js", "18c-save-text.js");
+  if (!fs.existsSync(fp)) {errors.push("缺 js/18c-save-text.js（文字存档）"); return;}
+  const s = fs.readFileSync(fp, "utf8"), cr = fs.readFileSync(path.join(ROOT, "js", "18b-create.js"), "utf8");
+  if (!/<script src="js\/18c-save-text\.js"><\/script>/.test(html)) bad.push("index.html 没引用 18c");
+  if (!/id="wechatWarn"/.test(html) || !/id="btnSaveText"/.test(html)) bad.push("缺微信提示条 / 📤 存档按钮");
+  if (!/css\/12-save-text\.css/.test(html)) bad.push("缺 12-save-text.css");
+  if (!/MicroMessenger/.test(s)) bad.push("没做微信 UA 检测");
+  if (!/stStartNotice\(\)/.test(cr)) bad.push("开局没挂存档提醒");
+  ["stBuildText", "stParseText", "stImportText", "stDoCopy", "stDoDownload", "stDoImport", "openSaveText"].forEach(fn => {
+    if (!new RegExp("function " + fn + "\\(").test(s)) bad.push("18c 缺 " + fn);
+  });
+  /* 容错：逐行 CRC + 关键字段冗余 + 口令回退 */
+  if (!/stHash\(b64\)/.test(s)) bad.push("没做逐行 CRC 校验，坏一行会毁整段");
+  if (!/lines\.push\("M\|"/.test(s)) bad.push("缺关键字段冗余行 M|");
+  if (!/stKey\(pass\), stKey\(""\)/.test(s)) bad.push("缺口令回退尝试");
+  if (!/ST_MAGIC/.test(s)) bad.push("缺文本魔数头");
+  if (!/feedback:\s*false/.test(s)) bad.push("存档面板没标 feedback:false");
+  if (/fetch\(|XMLHttpRequest|https?:\/\//.test(s)) bad.push("文字存档模块不该联网");
+  errors.push(...bad);
+  if (!bad.length) oks.push("文字存档：逐行 CRC 容错 · 关键字段冗余 · 口令回退 · 复制/下载/导入 · 微信提示 ✅");
+}
+
+/* ==================================================================
+ * v1.6.0 守卫：更新日志「最新在上 / 旧版原样在下」
+ * ================================================================== */
+function checkChangelogV160() {
+  const bad = [];
+  const fp = path.join(ROOT, "docs", "changelog.md");
+  if (!fs.existsSync(fp)) {errors.push("缺 docs/changelog.md"); return;}
+  const s = fs.readFileSync(fp, "utf8");
+  const heads = [...s.matchAll(/^# (内测[\d.]+ 公测[\d.]+)$/gm)].map(m => m[1]);
+  if (heads.length < 2) bad.push("更新日志只有一个版本块 —— 维护者要求「最新在上、下面是曾经旧版本」");
+  if (heads[0] !== "内测1.6.0 公测1.0.2") bad.push("最上面的版本头应是 内测1.6.0 公测1.0.2，当前 " + heads[0]);
+  if (!heads.includes("内测1.5.5 公测1.0.1")) bad.push("旧版本块 内测1.5.5 公测1.0.1 不见了 —— 以前的表述要保留");
+  if (s.indexOf("内测1.6.0") > s.indexOf("内测1.5.5")) bad.push("最新版本没排在旧版本前面");
+  /* 旧版 10 条一字不动 */
+  const OLD_LINES = [
+    "九套主题，新增会随季节慢慢变色的「四季」",
+    "三年 120 周，寒暑假不占周数；假期能出门旅游，节假日有专属事件",
+    "中考分三段结算：生地会考、实验操作、毕业中考，总分 530",
+    "旧存档能直接接着玩；界面更流畅，文案重写过一遍，真实模式下不再显示具体数值",
+    "修了买完文具还提示没笔、以及棋盘在部分屏幕上不是正方形的问题"
+  ];
+  OLD_LINES.forEach(t => {if (!s.includes("- " + t)) bad.push("旧版条目被改了：" + t.slice(0, 16));});
+  /* v1.6.1：维护者把最新块精简成两条，旧版 10 条一字不动 */
+  ["- 新增留言板功能", "- 丰富背景音乐曲库"].forEach(t => {
+    if (!s.includes(t)) bad.push("最新版缺条目：" + t);
+  });
+  const li = (s.match(/^- /gm) || []).length;
+  if (li !== 12) bad.push(`日志应有 12 条（最新 2 + 旧版 10），实际 ${li} 条`);
+  if (!/2026-11-30/.test(s) || !/2026-11-13/.test(s)) bad.push("缺新 / 旧版本日期");
+  if (/恋爱|早恋|悸动|情书|心上人/.test(s)) bad.push("更新日志出现了静态禁止字眼");
+  errors.push(...bad);
+  if (!bad.length) oks.push(`更新日志：${heads[0]} 最新在上 · 旧版 ${heads[1]} 原样保留 · ${li} 条 ✅`);
+}
+
+checkChangelogV160();
+/* ==================================================================
+ * v1.6.2 守卫：存档按槽位单独导入导出
+ * 维护者口径「每个存档槽位都可以单独导入，导入存档是在槽位里导入导出的」。
+ * 静态只查「入口在不在 / 会不会误写成整份覆盖」，行为由
+ * verify_save_slots.js 覆盖。
+ * ================================================================== */
+{
+  const bad = [];
+  const rp = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+  const ui = rp(path.join("js", "17-ui.js"));
+  const st = rp(path.join("js", "18c-save-text.js"));
+  const html = rp("index.html");
+  const css = rp(path.join("css", "02-components.css"));
+
+  ["ST_MAGIC_ONE", "stBuildSlotText", "stParseSlotText", "stImportSlotText",
+   "openSlotExport", "openSlotImport", "stSlotDoImport", "stSlotDownload"].forEach(fn => {
+    if (!new RegExp("(const |function )" + fn + "\\b").test(st)) bad.push("18c-save-text.js 缺 " + fn);
+  });
+  if (!/"HTZX-SAVE-1S"/.test(st)) bad.push("单槽 magic 不是 HTZX-SAVE-1S");
+  const uiSlots = ui.slice(ui.indexOf("function renderSlots"), ui.indexOf("function renderSlots") + 2600);
+  if ((uiSlots.match(/openSlotExport\(/g) || []).length < 2) bad.push("有档 / 未来档的槽位没给「📤 导出」按钮");
+  if ((uiSlots.match(/openSlotImport\(/g) || []).length < 2) bad.push("有档 / 空槽没都给「📥 导入」按钮");
+  /* 按三个分支切块，别把「有档分支」的按钮误算到「未来档分支」上 */
+  const iF = uiSlots.indexOf("save.future"), iD = uiSlots.indexOf("} else if (d)"), iE = uiSlots.indexOf("save.empty");
+  const partFuture = uiSlots.slice(iF, iD > iF ? iD : iF + 500);
+  const partEmpty = uiSlots.slice(iE, iE + 500);
+  if (/openSlotImport\(/.test(partFuture)) bad.push("未来版本档不该给导入按钮（会绕过只读保护）");
+  if (!/openSlotExport\(/.test(partFuture)) bad.push("未来版本档应该还能导出备份");
+  if (!/openSlotImport\(/.test(partEmpty)) bad.push("空槽没给「📥 导入」—— 换设备后就没法把档放回来了");
+  if (/openSlotExport\(/.test(partEmpty)) bad.push("空槽不该有导出按钮（没东西可导）");
+  /* v1.6.4：统一走 stSmartImport()，只写涉及的那个槽 */
+  if (!/function stSmartImport\(/.test(st)) bad.push("缺智能导入 stSmartImport()");
+  if (!/function stShowResult\(/.test(st)) bad.push("缺导入结果窗 stShowResult() —— 玩家会以为点了没反应");
+  const smart = st.slice(st.indexOf("function stSmartImport"), st.indexOf("function stShowResult"));
+  if (/writeSaves\(r\.saves\)/.test(smart)) bad.push("智能导入里还在 writeSaves(r.saves) —— 会把没备份的槽清成 null");
+  if (!/a\[target\]\s*=\s*parsed\[0\]\.save/.test(smart)) bad.push("智能导入没写回目标槽");
+  if (!/__future/.test(smart)) bad.push("智能导入没挡住「更新版本档只读不写」");
+  if (!/singleOnly/.test(st)) bad.push("槽位入口没带 singleOnly —— 整份多槽文字会被塞进一个槽");
+  /* 覆盖保护改成「弹窗红条写明 + 结果窗写明不能撤销」，不再要玩家点两次 */
+  if (!/导入会覆盖它，不能撤销/.test(st)) bad.push("槽位导入弹窗没把「会覆盖谁」写成醒目红条");
+  if (!/已被覆盖，不能撤销/.test(st)) bad.push("结果窗没写明覆盖了谁、不能撤销");
+  ["stDoImport", "stWholeImportSlot", "stSlotDoImport"].forEach(fn => {
+    const body = st.slice(st.indexOf("function " + fn), st.indexOf("function " + fn) + 700);
+    if (!/stShowResult\(/.test(body)) bad.push(fn + " 成功后没弹结果窗");
+  });
+  if (!/整份备份/.test(html)) bad.push("主菜单整份备份入口的文案没改（应写「📤 整份备份」）");
+  if (!/btnSaveText/.test(html)) bad.push("btnSaveText 不见了，旧整份备份没法导入");
+  if (!/\.btn\.tiny/.test(css)) bad.push("缺 .btn.tiny，槽位按钮会挤成两行");
+  errors.push(...bad);
+  if (!bad.length) oks.push("存档：三槽各自 📤 导出 / 📥 导入 · 智能认格式 · 只写目标槽 · 整份备份仍在 ✅");
+}
+
+/* ==================================================================
+ * v1.6.3 守卫：导入不许再依赖换行
+ * 真实事故：玩家把导出文字复制到备忘录 / 微信再复制回来，换行被压成空格，
+ * 旧版「第一行严格等于 magic」直接判失败，整段存档导不回来。
+ * ================================================================== */
+{
+  const bad = [];
+  const st = fs.readFileSync(path.join(ROOT, "js", "18c-save-text.js"), "utf8");
+  if (!/function stRows\(/.test(st)) bad.push("缺 stRows() —— 存档解析会重新依赖换行");
+  /* 用字面量查，别跟正则字面量里的反斜杠较劲 */
+  if (!st.includes("const firstData") || !st.includes("const re = /[MF]") ||
+      !st.includes("re.exec(raw)") || !st.includes("crc 段故意不卡死"))
+    bad.push("stRows() 不是按「M|/F| 数据行标记」切行，换行丢了会全废");
+  /* 两个解析器都不许再按 \n 切行、不许再拿 lines[0] 当硬门槛 */
+  ["stParseText", "stParseSlotText"].forEach(fn => {
+    const body = st.slice(st.indexOf("function " + fn), st.indexOf("function " + fn) + 2600);
+    if (/split\(\/\\r\?\\n\//.test(body)) bad.push(fn + " 又用 split(/\r?\n/) 切行了 —— v1.6.3 已改成 stRows()");
+    if (/lines\[0\]/.test(body)) bad.push(fn + " 又拿 lines[0] 当 magic 硬门槛了");
+    if (!/stRows\(text\)/.test(body)) bad.push(fn + " 没走 stRows()");
+  });
+  if (!/stWholeImportSlot/.test(st)) bad.push("整份面板缺「放进槽位 1/2/3」的入口");
+  if ((st.match(/data-st-import/g) || []).length < 4)
+    bad.push("data-st-import 按钮不足（整份面板 3 个 + 槽位弹窗 1 个）");
+  /* v1.6.4：不许退回原生 confirm，也不许再要「点两次」 */
+  if (/[^.]\bconfirm\(/.test(st)) bad.push("18c-save-text.js 里又有原生 confirm() —— 微信里会被吞");
+  if (/stNeedArm|再点一次/.test(st)) bad.push("又退回「点两次确认」了 —— 玩家点一下会以为导入不了");
+  if (!/点一次/.test(st)) bad.push("面板没写「点一次就导入」");
+  if (!/自动认格式/.test(st)) bad.push("整份面板主按钮没写「自动认格式」");
+  /* 智能导入不强制 magic 那一行：转发时开头丢了也要能读 */
+  if (!/if \(!g\.rows\.length\)/.test(st)) bad.push("智能导入还把 magic 当硬门槛 —— 开头那行丢了会导不了");
+  /* 导出注释要告诉玩家换行丢了也能导 */
+  if (!/换行被聊天软件吃掉/.test(st)) bad.push("导出注释没写「换行被吃掉也能导」");
+  errors.push(...bad);
+  if (!bad.length) oks.push("存档容错：按数据行标记切行 · 换行/BOM/开头那行丢了都兼容 · 一次点击 + 结果窗 ✅");
+}
+
+checkAudioV157();
+checkSaveText();
+checkBoard();
 checkBookRules();
 checkDBatch();
 checkCBatch();

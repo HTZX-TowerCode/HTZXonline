@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="css/09-audio.css">
   <!-- v1.4 E 批：分层玻璃（最后加载，覆盖前面的平面卡片） -->
   <link rel="stylesheet" href="css/10-layers.css">
+  <link rel="stylesheet" href="css/11-board.css">
+  <link rel="stylesheet" href="css/12-save-text.css">
 </head>
 
 <body>
@@ -32,6 +34,11 @@
   <div id="startScreen" class="screen">
     <div class="school-brand" id="schoolBrand"></div>
     <h1 data-i18n="app.title">中考人生模拟器</h1>
+
+    <!-- 留言板 · 存档槽位上方。内容全在 js/00d-board.js，改那个文件即可 -->
+    <div class="board-bar" id="boardBarMenu" aria-label="留言板"></div>
+    <!-- 微信环境提示：只在微信内置浏览器显示，见 js/18c-save-text.js -->
+    <div class="wechat-warn hidden" id="wechatWarn" role="alert"></div>
 
     <div class="card premium-bg" data-icon="💾" style="position:relative;overflow:hidden">
       <div class="ink-decoration"></div>
@@ -58,6 +65,7 @@
         <button class="btn" id="btnChangelog" onclick="openDocLive('changelog')">🆕 更新日志</button>
         <button class="btn" id="btnCredits" onclick="openDocLive('credits')">🙏 鸣谢列表</button>
         <button class="btn msg-btn" id="btnMessages" onclick="openMessages()" aria-label="消息">📬 消息<span class="msg-badge" id="msgBadge" style="display:none"></span></button>
+        <button class="btn" id="btnSaveText" onclick="openSaveText()">📤 整份备份</button>
       </div>
     </div>
 
@@ -129,6 +137,8 @@
       <!-- 右栏：日志 + 本周行动 -->
       <div class="maincol">
         <div class="log" id="log" data-icon="📜"></div>
+        <!-- 留言板 · 每周行动上方，一周换一句 -->
+        <div class="board-bar" id="boardBarGame" aria-label="留言板"></div>
         <div class="opts" id="actionPanel" data-icon="🎯"></div>
       </div>
     </div>
@@ -155,6 +165,7 @@
   <script src="js/00b-docs-live.js"></script>
   <!-- 消息栏：开发者与玩家对话。要发新消息只改这个文件的 MESSAGES 数组 -->
   <script src="js/00c-messages.js"></script>
+  <script src="js/00d-board.js"></script>
   <script src="js/01-utils.js"></script>
   <!-- 文案集中层：界面文案都走 L("key")，方便将来接回双语 -->
   <script src="js/01b-i18n.js"></script>
@@ -230,9 +241,12 @@
   <script src="js/18-save.js"></script>
   <!-- 创角独立页：姓名 / 真实度 / 难度 / 起点 / 生地成绩 / 自选天赋 -->
   <script src="js/18b-create.js"></script>
+  <script src="js/18c-save-text.js"></script>
   <!-- 启动入口 -->
   <!-- v1.4 E 批：内置小游戏 / 背景音乐（须在 17-ui 之后、boot 之前） -->
   <script src="js/20-minigames.js"></script>
+  <!-- 曲库清单要在播放器之前加载：改完 21b 刷新即生效 -->
+  <script src="js/21b-audio-tracks.js"></script>
   <script src="js/21-audio.js"></script>
   <script src="js/22-ui-layers.js"></script>
   <script src="js/19-boot.js"></script>
